@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cifras y Verificación · Auditoría REINFO Perú</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <style>
+    :root {
+      --bg: #f5f6f8; --panel: #ffffff; --soft: #f8fafc; --border: #e2e6ec;
+      --text: #111827; --muted: #4b5563;
+      --navy: #1e3a5f; --steel: #3b6e8c; --pine: #2a6f68;
+      --brick: #b44332; --ochre: #c67f28; --stone: #8c9bae;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.55; -webkit-font-smoothing: antialiased;
+    }
+    .top-nav {
+      position: sticky; top: 0; z-index: 100; background: #ffffff;
+      border-bottom: 1px solid var(--border); box-shadow: 0 2px 8px rgba(17, 24, 39, 0.04);
+    }
+    .nav-inner { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .nav-link {
+      text-decoration: none; text-align: center; padding: 13px 10px; font-size: 0.84rem; font-weight: 700;
+      color: var(--muted); border-bottom: 3px solid transparent; transition: background 0.15s;
+    }
+    .nav-link:hover { color: var(--text); background: #f8fafc; }
+    .nav-link.active { color: var(--navy); border-bottom-color: var(--navy); background: #ffffff; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    .hero { margin-bottom: 22px; }
+    .eyebrow {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--steel); margin-bottom: 6px;
+    }
+    .hero h1 { font-size: 1.72rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; margin-bottom: 8px; }
+    .hero p { font-size: 0.94rem; color: var(--muted); max-width: 880px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 24px; }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 15px 17px; border-top: 3px solid var(--navy);
+    }
+    .kpi.kpi-pine { border-top-color: var(--pine); }
+    .kpi.kpi-steel { border-top-color: var(--steel); }
+    .kpi.kpi-brick { border-top-color: var(--brick); background: #fdfaf9; }
+    .kpi .k-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi .k-val { font-size: 1.48rem; font-weight: 800; color: var(--text); margin: 4px 0 3px; letter-spacing: -0.02em; }
+    .kpi.kpi-brick .k-val { color: var(--brick); }
+    .kpi .k-sub { font-size: 0.74rem; color: var(--muted); line-height: 1.38; }
+
+    /* Embudo visual del padrón */
+    .funnel-box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px 20px; margin-bottom: 30px;
+    }
+    .funnel-title {
+      font-size: 0.82rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--navy); margin-bottom: 12px;
+    }
+    .funnel-steps { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 10px; align-items: stretch; }
+    .f-step {
+      background: var(--soft); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px;
+    }
+    .f-step.highlight { background: #edf2f7; border-color: #cbd5e1; }
+    .f-step .f-num { font-size: 1.25rem; font-weight: 800; color: var(--navy); }
+    .f-step .f-lbl { font-size: 0.8rem; font-weight: 700; color: var(--text); margin: 2px 0 4px; }
+    .f-step .f-desc { font-size: 0.74rem; color: var(--muted); line-height: 1.4; }
+    .f-arrow { display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 800; color: var(--stone); }
+
+    .block-section { margin-bottom: 38px; }
+    .block-header {
+      display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      border-bottom: 2px solid var(--navy); padding-bottom: 8px; margin-bottom: 16px;
+    }
+    .block-header h2 { font-size: 1.24rem; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+    .block-tag { font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--steel); }
+
+    .reader-summary {
+      background: #edf2f7; border-left: 4px solid var(--navy); border-radius: 0 10px 10px 0;
+      padding: 15px 18px; margin-bottom: 18px;
+    }
+    .reader-summary .rs-title {
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--navy); margin-bottom: 5px;
+    }
+    .reader-summary p { font-size: 0.89rem; color: #1f2937; line-height: 1.55; }
+
+    .claim-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(17, 24, 39, 0.03);
+    }
+    .claim-pill {
+      display: inline-block; font-size: 0.69rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: var(--brick); background: #fbeeed;
+      border: 1px solid #ecc6c1; border-radius: 4px; padding: 2px 7px; margin-bottom: 6px;
+    }
+    .claim-pill.diag { color: var(--navy); background: #eaf0f6; border-color: #c5d3e2; }
+    .claim-quote { font-size: 1.06rem; font-weight: 800; color: var(--text); line-height: 1.35; margin-bottom: 10px; }
+    .claim-answer { font-size: 0.87rem; color: #374151; line-height: 1.56; margin-bottom: 10px; }
+    .claim-answer strong { color: var(--text); }
+
+    .bullet-list { padding-left: 18px; font-size: 0.86rem; color: #374151; margin-bottom: 14px; }
+    .bullet-list li { margin-bottom: 6px; line-height: 1.5; }
+    .bullet-list strong { color: var(--text); }
+
+    /* Títulos y subtítulos obligatorios de cada gráfico */
+    .chart-block {
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid #eef1f4;
+    }
+    .chart-title { font-size: 0.92rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+    .chart-subtitle { font-size: 0.76rem; color: var(--muted); margin-bottom: 10px; }
+    .chart-box { position: relative; width: 100%; height: 255px; }
+    .chart-box.short { height: 215px; }
+    .chart-box.tall { height: 325px; }
+
+    .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: 12px; }
+    .sub-grid .chart-block { margin-top: 0; }
+
+    /* Tarjetas de operadores que no dependen de terceros */
+    .indep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 16px; }
+    .indep-card {
+      background: var(--soft); border: 1px solid var(--border); border-left: 3.5px solid var(--navy);
+      border-radius: 0 8px 8px 0; padding: 12px 14px;
+    }
+    .indep-card.alert { border-left-color: var(--brick); background: #fdfaf9; }
+    .indep-card.pine { border-left-color: var(--pine); }
+    .indep-card .ic-tag { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .indep-card .ic-val { font-size: 1.15rem; font-weight: 800; color: var(--text); margin: 3px 0; }
+    .indep-card .ic-desc { font-size: 0.75rem; color: #4b5563; line-height: 1.42; }
+
+    .chart-footnote {
+      margin-top: 10px; padding: 9px 12px; background: #f8fafc; border-left: 3px solid var(--steel);
+      border-radius: 0 6px 6px 0; font-size: 0.76rem; color: #475569; line-height: 1.48;
+    }
+    .chart-footnote strong { color: var(--text); }
+
+    .callout-warn {
+      margin-top: 12px; padding: 11px 14px; background: #fdfaf5; border: 1px solid #eadcc6;
+      border-left: 3.5px solid var(--ochre); border-radius: 0 8px 8px 0; font-size: 0.81rem; color: #374151; line-height: 1.5;
+    }
+    .callout-warn strong { color: var(--text); }
+
+    .callout-inline {
+      margin-top: 12px; padding: 10px 13px; background: var(--soft); border: 1px solid var(--border);
+      border-radius: 8px; font-size: 0.8rem; color: #374151; line-height: 1.48;
+    }
+
+    .method-box {
+      background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 8px;
+      padding: 13px 16px; font-size: 0.78rem; color: var(--muted); line-height: 1.52;
+    }
+    .method-box strong { color: var(--text); }
+
+    .limits-box {
+      background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--stone);
+      border-radius: 0 10px 10px 0; padding: 18px 20px; margin-bottom: 18px;
+    }
+    .limits-box h3 { font-size: 0.94rem; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+    .limits-box ul { padding-left: 18px; font-size: 0.84rem; color: #374151; }
+    .limits-box li { margin-bottom: 6px; }
+
+    .footer-legal {
+      background: #1e293b; color: #e2e8f0; border-radius: 10px; padding: 18px 22px;
+      font-size: 0.79rem; line-height: 1.55;
+    }
+    .footer-legal strong { color: #ffffff; }
+
+    @media (max-width: 920px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .sub-grid, .indep-grid { grid-template-columns: 1fr; }
+      .funnel-steps { grid-template-columns: 1fr; }
+      .f-arrow { transform: rotate(90deg); padding: 2px 0; }
+    }
+    @media (max-width: 560px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .nav-link { font-size: 0.73rem; padding: 11px 4px; }
+      .hero h1 { font-size: 1.38rem; }
+      .claim-card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top-nav">
+    <nav class="nav-inner">
+      <a class="nav-link active" href="datos.html">📊 Cifras y Verificación</a>
+      <a class="nav-link" href="nacional.html">🌎 Radiografía Nacional</a>
+      <a class="nav-link" href="index.html">🛰️ Comparador 25 vs. 25</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="eyebrow">Auditoría ciudadana de datos abiertos · Corte 2026-12-10</div>
+      <h1>Lo que se dice sobre el REINFO vs. lo que muestran los datos oficiales</h1>
+      <p>Verificación del 100% del padrón público del MINEM (<strong>31,604 registros</strong>) cruzado con el Catastro Minero de INGEMMET, Áreas Naturales Protegidas (SERNANP), Ríos y Glaciares (ANA) y Unidades Formales en Producción (OSINERGMIN).</p>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="k-label">Total del padrón REINFO</div>
+        <div class="k-val">31,604</div>
+        <div class="k-sub">En 22,005 RUC únicos (50.5% RUC 20 · 49.2% RUC 10)</div>
+      </div>
+      <div class="kpi kpi-pine">
+        <div class="k-label">Estado administrativo</div>
+        <div class="k-val">75.9% Vigentes</div>
+        <div class="k-sub">23,972 vigentes y 7,632 suspendidos (24.1%)</div>
+      </div>
+      <div class="kpi kpi-steel">
+        <div class="k-label">Ubicados en Catastro Vigente</div>
+        <div class="k-val">22,041</div>
+        <div class="k-sub">En 6,599 concesiones (2.53M ha catastrales, no área minada)</div>
+      </div>
+      <div class="kpi kpi-brick">
+        <div class="k-label">Cruce SERNANP / ANA</div>
+        <div class="k-val">25.8% (5,693)</div>
+        <div class="k-sub">De los 22,041 con mapa: ANP (0.2%), Glaciares (3.1%), Ríos ≤100m (16.9%) o ZA</div>
+      </div>
+    </section>
+
+    <!-- EMBUDO VISUAL: POR QUÉ EXISTEN 31,604 / 27,847 / 22,041 -->
+    <section class="funnel-box">
+      <div class="funnel-title">Cómo leer los totales de esta auditoría: de 31,604 registros al mapa vigente</div>
+      <div class="funnel-steps">
+        <div class="f-step">
+          <div class="f-num">31,604</div>
+          <div class="f-lbl">Padrón total REINFO (MINEM)</div>
+          <div class="f-desc">Incluye <strong>3,757 plantas de procesamiento</strong> (el 84.6% pertenece a operadores que ya tienen registro de extracción; se separan para no contar doble).</div>
+        </div>
+        <div class="f-arrow">→</div>
+        <div class="f-step">
+          <div class="f-num">27,847</div>
+          <div class="f-lbl">Solo registros de extracción minera</div>
+          <div class="f-desc">Base para analizar contratos de concesión. De estos, <strong>5,806</strong> declaran códigos que ya no existen en el catastro vigente de INGEMMET.</div>
+        </div>
+        <div class="f-arrow">→</div>
+        <div class="f-step highlight">
+          <div class="f-num">22,041</div>
+          <div class="f-lbl">Extracción con mapa vigente</div>
+          <div class="f-desc">Registros cuya concesión sí tiene polígono activo hoy en INGEMMET. Son la base exacta para identificar dueños y cruces con ríos, glaciares y ANP.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- BLOQUE 1: EL CONTRATO Y LA FORMALIZACIÓN                           -->
+    <!-- ================================================================== -->
+    <section class="block-section">
+      <div class="block-header">
+        <h2>Bloque 1 · El contrato de concesión y los frenos a la formalización</h2>
+        <span class="block-tag">Gráficos 1 a 3</span>
+      </div>
+
+      <div class="reader-summary">
+        <div class="rs-title">Resumen para el lector</div>
+        <p>Suele repetirse que casi todo el REINFO solo espera que una gran minera le firme un contrato de concesión. Al separar las plantas de procesamiento y mirar únicamente los <strong>27,847 registros de extracción</strong>, los datos matizan ese relato: <strong>72.5%</strong> está en concesión de un tercero (91.6% si se miran solo los 22,041 con concesión activa en el mapa), pero apenas <strong>9.3%</strong> coincide con grandes o medianas minas en producción. Además, existen <strong>1,459 operadores dueños de su propia concesión</strong> (incluyendo <strong>280 que tienen concesión propia y planta a la vez</strong>) y <strong>548 dueños de plantas puras</strong> que no dependen de ningún tercero y siguen sin culminar su formalización.</p>
+      </div>
+
+      <!-- TARJETA 1 -->
+      <article class="claim-card">
+        <span class="claim-pill">Lo que se afirma</span>
+        <div class="claim-quote">«Al 96% solo le falta que el gran concesionario le firme el contrato de concesión»</div>
+        <ul class="bullet-list">
+          <li><strong>Qué muestra el Gráfico 1A:</strong> De los <strong>27,847 registros para extraer mineral</strong>, el <strong>72.5%</strong> (20,186) está en concesión de un tercero (73.4% entre los vigentes), el <strong>20.8%</strong> (5,806) declara concesiones que ya no existen en el mapa vigente de INGEMMET y el <strong>6.6%</strong> (1,849) tiene concesión propia. Si descartamos esos 5,806 sin mapa activo y miramos solo los <strong>22,041 con concesión vigente</strong>, el <strong>91.6%</strong> sí está en terreno ajeno.</li>
+          <li><strong>Qué muestra el Gráfico 1B:</strong> Dentro de ese 72.5% en terreno de terceros, apenas el <strong>9.3%</strong> (2,590 registros) coincide con grandes o medianas minas formales en producción (OSINERGMIN). La mayoría corresponde a otras empresas jurídicas (44.5%) o a personas naturales (18.7%).</li>
+        </ul>
+
+        <div class="sub-grid">
+          <div class="chart-block">
+            <div class="chart-title">Gráfico 1A · ¿Dónde están inscritos los 27,847 registros de extracción minera?</div>
+            <div class="chart-subtitle">Porcentaje según situación del terreno: total de extracción (27,847) vs. solo vigentes (21,446)</div>
+            <div class="chart-box"><canvas id="chart1a"></canvas></div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-title">Gráfico 1B · ¿Quién es el dueño del terreno en las 20,186 concesiones ajenas?</div>
+            <div class="chart-subtitle">Porcentaje calculado sobre los 27,847 registros de extracción (las tres barras suman 72.5%)</div>
+            <div class="chart-box"><canvas id="chart1b"></canvas></div>
+            <div class="chart-footnote">
+              <strong>¿Qué significa «Minas formales en producción (OSINERGMIN)»?</strong> Son los titulares de las 122 unidades de gran y mediana minería en operación activa supervisadas por OSINERGMIN/MINEM (por ejemplo, <em>Compañía Minera Poderosa, Yanacocha, Cerro Verde, Antamina, Las Bambas, Southern o Buenaventura</em>). Si una gran minera posee concesiones únicamente en exploración o bajo una subsidiaria sin unidad activa en esa capa, esos casos figuran en <em>«Otras empresas mineras / jurídicas»</em>.
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- TARJETA 2: DIAGNÓSTICO (SIN FRASE FORZADA) -->
+      <article class="claim-card">
+        <span class="claim-pill diag">Diagnóstico de formalización</span>
+        <div class="claim-quote">¿Por qué hay registros suspendidos y quiénes siguen sin formalizarse aun sin depender de un tercero?</div>
+        <p class="claim-answer">
+          Aunque el padrón público no detalla el motivo individual de cada suspensión, por norma (D.S. 001-2020-EM y D.S. 009-2021-EM) el MINEM <strong>no suspende por falta de contrato de concesión</strong>, sino por incumplimientos que dependen del propio operador: no presentar el instrumento ambiental (<strong>IGAFOM</strong>), no declarar producción semestral o no mantener el RUC activo. Al aislar a los grupos que <strong>no necesitan firmar contrato con ningún tercero</strong>, se observa que el problema persiste:
+        </p>
+
+        <div class="indep-grid">
+          <div class="indep-card">
+            <div class="ic-tag">Cadena completa (Concesión propia + Planta)</div>
+            <div class="ic-val">280 operadores (RUC)</div>
+            <div class="ic-desc">Son dueños de su concesión y además tienen planta propia (176 sin ningún registro en terceros). Acumulan 343 reg. de extracción (18 susp.) y 354 de planta (<strong>93 susp.</strong>), aún sin culminar formalización.</div>
+          </div>
+          <div class="indep-card pine">
+            <div class="ic-tag">Solo extracción en concesión propia</div>
+            <div class="ic-val">1,849 registros (1,459 RUC)</div>
+            <div class="ic-desc">Tener concesión propia reduce la suspensión a <strong>12.5%</strong> (231 susp.), pero tras 6 a 10 años en el REINFO todos estos titulares siguen dentro del padrón informal.</div>
+          </div>
+          <div class="indep-card alert">
+            <div class="ic-tag">Plantas puras (solo procesamiento)</div>
+            <div class="ic-val">577 registros (548 RUC)</div>
+            <div class="ic-desc">Por ley no necesitan contrato de concesión minera (solo terreno superficial, IGAFOM y agua), pero presentan la suspensión más alta del padrón: <strong>43.2%</strong> (249 susp.).</div>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <div class="chart-title">Gráfico 2 · Tasa de suspensión según si el operador depende o no de un contrato con terceros</div>
+          <div class="chart-subtitle">Porcentaje de registros suspendidos dentro de cada grupo (excluye plantas duplicadas de operadores ya contados en extracción)</div>
+          <div class="chart-box short"><canvas id="chart2"></canvas></div>
+        </div>
+      </article>
+
+      <div class="method-box">
+        <strong>Nota metodológica y fuentes (Bloque 1):</strong> Del padrón REINFO del MINEM (31,604 registros) se separaron las 3,757 plantas de beneficio para auditar titularidad sobre los 27,847 registros de extracción, cruzados por código exacto (<code>CODIGOU</code>) contra el Catastro Minero vigente de INGEMMET en WGS84 (22,041 ubicados; 5,806 sin polígono vigente, de los cuales 99.3% tiene formato catastral real ausente en la capa activa y 0.7% códigos vacíos o inválidos). <em>Límite técnico:</em> el cruce nominal entre declarante REINFO y <code>TIT_CONCES</code> no detecta empresas vinculadas (ej. un dueño persona natural operando mediante su propia E.I.R.L.), dato que requeriría registros de beneficiario final de SUNARP/SUNAT.
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- BLOQUE 2: TERRITORIO, AGUA Y CONCENTRACIÓN DISTRITAL               -->
+    <!-- ================================================================== -->
+    <section class="block-section">
+      <div class="block-header">
+        <h2>Bloque 2 · Territorio, fuentes de agua y concentración distrital</h2>
+        <span class="block-tag">Gráficos 3 a 5</span>
+      </div>
+
+      <div class="reader-summary">
+        <div class="rs-title">Resumen para el lector</div>
+        <p>Más de <strong>1 de cada 3 registros ubicados en el mapa (35.0%)</strong> está en concesiones que cruzan capas ambientales/hídricas de SERNANP y ANA (<strong>25.8%</strong>) o en bosque amazónico (<strong>9.2%</strong>, casi todo en Madre de Dios). El <strong>65.0%</strong> restante en Sierra y Costa <strong>tampoco equivale a «minería viable ni libre de daño»</strong>: solo indica que no toca esas 4 capas específicas, pero formalizarse exige asumir altos costos ambientales (relaves, agua y cierre) que no se resuelven ampliando plazos. Por último, la mitad del REINFO nacional se concentra en apenas <strong>31 distritos</strong>.</p>
+      </div>
+
+      <!-- TARJETA 3 (ANCHO COMPLETO, SIN CORTES, SIN "ILEGAL") -->
+      <article class="claim-card">
+        <span class="claim-pill diag">Ubicación territorial</span>
+        <div class="claim-quote">¿En qué tipo de territorio se desarrolla el REINFO?</div>
+        <ul class="bullet-list">
+          <li><strong>Cruce directo con SERNANP / ANA (25.8% · 5,693 registros):</strong> Incluye <strong>20.0%</strong> en concesiones que tocan núcleos ANP/ACR/ZR (0.2%), glaciares (3.1%) o franjas de ≤100 m de ríos ANA (16.9%), más <strong>5.9%</strong> solo en Zonas de Amortiguamiento (donde se exige opinión técnica favorable de SERNANP).</li>
+          <li><strong>Selva sin cruce directo (9.2% · 2,028 registros):</strong> El <strong>96.9%</strong> está en Madre de Dios (incluyendo el Corredor Minero habilitado por el D. Leg. 1100); se muestra aparte por su alta fragilidad de bosque amazónico.</li>
+        </ul>
+
+        <div class="chart-block">
+          <div class="chart-title">Gráfico 3 · Distribución territorial de los 22,041 registros con concesión vigente</div>
+          <div class="chart-subtitle">Clasificación excluyente según superposición de la concesión con capas oficiales de SERNANP, ANA y región natural</div>
+          <div class="chart-box"><canvas id="chart3"></canvas></div>
+        </div>
+
+        <div class="callout-warn">
+          <strong>Por qué el 65.0% en Sierra y Costa NO significa «viable ni sin impacto»:</strong> Estar fuera de estas 4 capas públicas no descarta afectación a <em>quebradas menores, bofedales, cabeceras no glaciares, acuíferos subterráneos o tierras agrícolas</em>. Más importante aún: cumplir un plan ambiental real (manejo de relaves, agua y cierre de mina) tiene un costo técnico y financiero alto, lo que explica por qué el REINFO por sí solo tiene baja probabilidad de lograr una formalización efectiva simplemente prorrogando plazos.
+        </div>
+      </article>
+
+      <!-- TARJETA 4 (ZOOM EXCLUSIVO AL AGUA: SIN REPETIR ANP NI ZA) -->
+      <article class="claim-card">
+        <span class="claim-pill">Lo que se afirma</span>
+        <div class="claim-quote">«El trabajo en socavón no toca ríos ni cabeceras de cuenca»</div>
+        <ul class="bullet-list">
+          <li>El <strong>93.9%</strong> de los registros ubicados en el mapa corresponde a <strong>minería metálica</strong> (oro, cobre, polimetálicos), no a arena ni materiales de construcción.</li>
+          <li>Separando <strong>Sierra y Costa</strong> (predominio de veta/socavón) frente a <strong>Selva</strong> (aluvial), la Sierra y Costa concentra <strong>2,956 registros (16.4%)</strong> en concesiones a ≤100 m de un río ANA y <strong>672 de los 673 registros</strong> en concesiones que tocan glaciares (cabeceras de cuenca). Estas cifras representan un <em>piso mínimo</em> de cercanía hídrica.</li>
+        </ul>
+
+        <div class="chart-block">
+          <div class="chart-title">Gráfico 4 · Contacto con fuentes de agua en minería metálica: Sierra y Costa vs. Selva</div>
+          <div class="chart-subtitle">Registros metálicos (93.9% del mapa) en concesiones que tocan ríos ≤100m o glaciares (cantidad y % de cada corredor)</div>
+          <div class="chart-box short"><canvas id="chart4"></canvas></div>
+        </div>
+      </article>
+
+      <!-- TARJETA 5 (CON TÍTULO EXPLÍCITO) -->
+      <article class="claim-card">
+        <span class="claim-pill">El argumento de gestión pública</span>
+        <div class="claim-quote">«No se puede fiscalizar ni formalizar el REINFO porque está regado por todo el país»</div>
+        <p class="claim-answer">
+          Aunque el REINFO aparece en 1,060 distritos, la geología concentra el fenómeno en pocos enclaves: apenas <strong>31 distritos acumulan el 50% de todo el padrón nacional</strong> (y 150 concentran el 80%). Solo los 10 primeros distritos reúnen el <strong>28.8%</strong> del país, lo que demuestra que una intervención focalizada del Estado en 30 enclaves cubriría la mitad del problema.
+        </p>
+
+        <div class="chart-block">
+          <div class="chart-title">Gráfico 5 · Top 10 distritos con más registros REINFO en el Perú</div>
+          <div class="chart-subtitle">Cantidad de registros y participación sobre el padrón nacional (31,604) — Estos 10 distritos suman 28.8%</div>
+          <div class="chart-box tall"><canvas id="chart5"></canvas></div>
+        </div>
+      </article>
+
+      <div class="method-box">
+        <strong>Nota metodológica y fuentes (Bloque 2):</strong> Las superposiciones se calcularon a nivel de <strong>polígono de concesión</strong> (6,599 concesiones en WGS84) contra SERNANP (ANP Nacionales, Zonas Reservadas, ACR y Zonas de Amortiguamiento) y ANA (Inventario de Glaciares y Red de Cuerpos Lóticos con buffer referencial de 100 m en UTM 18S, que no equivale a la faja marginal legal de cada río). <em>Precisión espacial:</em> el padrón REINFO público no incluye coordenadas del socavón exacto, por lo que cada cruce indica superposición de la concesión declarada. La división Sierra/Costa vs. Amazonía se usa como referencia geográfica porque el REINFO no declara método extractivo.
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- BLOQUE 3: QUIÉNES ESTÁN DETRÁS DEL PADRÓN                          -->
+    <!-- ================================================================== -->
+    <section class="block-section">
+      <div class="block-header">
+        <h2>Bloque 3 · Quiénes están detrás: perfil legal, acumulación y saturación</h2>
+        <span class="block-tag">Gráficos 6 a 8</span>
+      </div>
+
+      <div class="reader-summary">
+        <div class="rs-title">Resumen para el lector</div>
+        <p>El padrón REINFO mezcla realidades muy distintas bajo la misma etiqueta de «minería artesanal». Casi la mitad son personas naturales (<strong>49.2%</strong>), pero la otra mitad son empresas constituidas (<strong>50.5%</strong>), incluyendo <strong>5,473 registros bajo sociedades mercantiles (S.A.C., S.R.L., S.A.)</strong> frente a apenas <strong>0.5%</strong> de cooperativas. Además, el <strong>48.5%</strong> de todo el padrón pertenece a operadores que acumulan entre 2 y 36 inscripciones bajo un mismo RUC, y apenas <strong>13 concesiones</strong> concentran <strong>2,628 registros</strong>.</p>
+      </div>
+
+      <!-- TARJETA 6 -->
+      <article class="claim-card">
+        <span class="claim-pill">Lo que se afirma</span>
+        <div class="claim-quote">«Los que tienen REINFO son familias trabajando de forma individual o en cooperativas comunitarias»</div>
+        <ul class="bullet-list">
+          <li><strong>Por qué el padrón se divide casi mitad y mitad (49.2% RUC 10 vs. 50.5% RUC 20):</strong> La mitad con <strong>Persona Natural (RUC 10)</strong> responde al perfil individual tradicional. La otra mitad con <strong>Persona Jurídica (RUC 20)</strong> agrupa dos fenómenos distintos: <strong>32.2% son E.I.R.L.</strong> (empresas de un solo dueño, frecuentemente creadas para separar patrimonio personal, firmar contratos o tramitar permisos de explosivos en SUCAMEC), y <strong>17.3% (5,473 registros) son sociedades mercantiles (S.A.C., S.R.L./S.M.R.L. y S.A.)</strong> con estructura societaria formal.</li>
+          <li><strong>El contraste con el discurso comunitario:</strong> Las <strong>cooperativas y asociaciones</strong> representan apenas el <strong>0.5% (164 registros)</strong> de todo el país.</li>
+        </ul>
+
+        <div class="chart-block">
+          <div class="chart-title">Gráfico 6 · Composición legal de los 31,604 registros REINFO</div>
+          <div class="chart-subtitle">Distribución del padrón completo según prefijo del RUC y figura societaria declarada en el MINEM</div>
+          <div class="chart-box"><canvas id="chart6"></canvas></div>
+        </div>
+
+        <div class="callout-inline">
+          <strong>Qué prueba y qué NO prueba este gráfico (aclaración SUNAT):</strong> Este desglose <strong>sí desmonta</strong> la idea de un padrón compuesto únicamente por familias artesanales o cooperativas comunitarias. Sin embargo, tener RUC 20 (incluyendo E.I.R.L. o S.A.C.) define la <em>forma legal</em>, <strong>no prueba por sí solo el monto de facturación ni si es mediana o gran empresa en SUNAT</strong>.
+        </div>
+      </article>
+
+      <!-- TARJETA 7 -->
+      <article class="claim-card">
+        <span class="claim-pill">Lo que se afirma</span>
+        <div class="claim-quote">«Cada registro representa a un pequeño minero trabajando un solo punto en su zona»</div>
+        <ul class="bullet-list">
+          <li><strong>Casi la mitad del padrón está en operadores con múltiples registros:</strong> Aunque el 51.5% corresponde a operadores con 1 sola inscripción, el <strong>48.5% (15,314 registros)</strong> pertenece a RUC que acumulan entre <strong>2 y 36 registros</strong>.</li>
+          <li><strong>A mayor acumulación, mayor peso empresarial:</strong> En el gráfico cada barra se divide entre <strong>Empresas (RUC 20)</strong> y <strong>Personas Naturales (RUC 10)</strong>. Mientras en quienes tienen 1 solo registro las empresas son el <strong>42.4%</strong> de los operadores, entre quienes acumulan <strong>10 a 36 registros</strong> suben al <strong>66.7%</strong>.</li>
+          <li><strong>Alcance geográfico:</strong> La gran mayoría de los RUC (<strong>96.4%</strong>) opera en un solo departamento, pero el padrón también alberga a <strong>783 operadores</strong> (2,755 registros) con inscripciones simultáneas en <strong>2 hasta 7 departamentos</strong>.</li>
+        </ul>
+
+        <div class="chart-block">
+          <div class="chart-title">Gráfico 7 · Registros REINFO según acumulación por operador (RUC), por tipo de contribuyente</div>
+          <div class="chart-subtitle">Total de registros en cada tramo (31,604 en 22,005 RUC únicos), divididos entre Empresas (RUC 20) y Personas Naturales (RUC 10)</div>
+          <div class="chart-box"><canvas id="chart7"></canvas></div>
+        </div>
+      </article>
+
+      <!-- TARJETA 8 -->
+      <article class="claim-card">
+        <span class="claim-pill">Lo que se afirma</span>
+        <div class="claim-quote">«En el mapa cada concesión equivale a un minero trabajando en su pequeña parcela»</div>
+        <ul class="bullet-list">
+          <li><strong>Desigualdad extrema en el mapa:</strong> El <strong>60.5% de las concesiones</strong> (3,992) tiene un solo registro REINFO, pero en el otro extremo apenas <strong>13 concesiones (0.2%)</strong> amontonan <strong>2,628 registros (11.9%)</strong>, con un máximo de <strong>603 inscritos en una sola concesión</strong>.</li>
+          <li><strong>Quiénes están en las zonas más saturadas:</strong> En esas 13 concesiones con más de 100 REINFO no predominan personas naturales aisladas, sino <strong>empresas (RUC 20: 57.3%)</strong>.</li>
+          <li><strong>Exposición ambiental y matiz de tamaño:</strong> El <strong>53.8%</strong> (7 de 13) cruza alertas SERNANP/ANA; como matiz técnico, esas concesiones también son más extensas (mediana de <strong>746 ha</strong> frente a <strong>200 ha</strong> en concesiones con 1 REINFO), lo que aumenta la probabilidad geométrica de cruzar un río o borde protegido.</li>
+        </ul>
+
+        <div class="chart-block">
+          <div class="chart-title">Gráfico 8 · Concentración en el mapa: % de concesiones vs. % de registros REINFO</div>
+          <div class="chart-subtitle">Comparación sobre las 6,599 concesiones vigentes y los 22,041 registros ubicados, según saturación por terreno</div>
+          <div class="chart-box"><canvas id="chart8"></canvas></div>
+        </div>
+      </article>
+
+      <div class="method-box">
+        <strong>Nota metodológica y fuentes (Bloque 3):</strong> El tipo de contribuyente proviene del prefijo oficial del RUC en el padrón REINFO del MINEM (<code>10</code> = Persona Natural, <code>20</code> = Persona Jurídica; 76 registros con prefijos 15/17 o inválidos se agrupan en «Otros»). La clasificación societaria (E.I.R.L., S.A.C., S.R.L., Cooperativa) se extrajo de la razón social declarada. El análisis de saturación y superficie catastral (UTM 18S) corresponde a las 6,599 concesiones únicas de INGEMMET.
+      </div>
+    </section>
+
+    <!-- TRANSPARENCIA: QUÉ NO MIDE ESTA AUDITORÍA -->
+    <section class="limits-box">
+      <h3>Qué NO mide esta auditoría (límites transparentes)</h3>
+      <ul>
+        <li><strong>Tributación ni ventas (SUNAT):</strong> Tener RUC 10 o RUC 20 en el REINFO es un requisito de inscripción; esta base no mide declaraciones de ingresos, montos de impuestos pagados ni recaudación frente a la minería formal.</li>
+        <li><strong>Contaminación química del agua o del aire:</strong> Los mapas y tablas miden <em>superposición catastral, cercanía física a ríos/glaciares y cambios visibles por satélite</em>; medir mercurio, cianuro o metales pesados requiere monitoreos de laboratorio de OEFA o ANA.</li>
+        <li><strong>Índices de criminalidad o violencia:</strong> No se cruzan estadísticas de homicidios ni delitos con el padrón REINFO, ya que establecer causalidad requiere modelos policiales y econométricos distritales fuera del alcance de esta base.</li>
+      </ul>
+    </section>
+
+    <footer class="footer-legal">
+      <strong>Contexto normativo y aviso legal:</strong> Las inscripciones al REINFO cerraron el <strong>24 de julio de 2017</strong> (D. Leg. 1293) y definitivamente el <strong>23 de septiembre de 2020</strong> (Ley N.° 31007 / D.S. 001-2020-EM); las normas posteriores (2021–2026) ampliaron plazos de formalización sin reabrir inscripciones. Esta web es una herramienta ciudadana y académica sin fines de lucro que anonimiza identidades y códigos catastrales y <strong>no imputa delitos ni responsabilidad individual</strong> a ningún titular del REINFO ni dueño de concesión.
+    </footer>
+  </main>
+
+  <script>
+    Chart.register(ChartDataLabels);
+    const D = {"c1a_labels": [["En concesión", "de tercero"], ["Sin concesión", "vigente en mapa"], ["En concesión", "propia"]], "c1a_pct_expl": [72.5, 20.8, 6.6], "c1a_pct_vig": [73.4, 19.0, 7.5], "c1a_tot": [20186, 5806, 1849], "c1a_vig": [15742, 4082, 1618], "c1b_labels": [["Otras empresas", "mineras / jurídicas"], ["Personas", "naturales"], ["Minas formales en", "producción (OSINERGMIN)"]], "c1b_pct_expl": [44.5, 18.7, 9.3], "c1b_pct_vig": [44.7, 18.7, 9.9], "c1b_pct_terc": [61.4, 25.7, 12.8], "c1b_tot": [12400, 5196, 2590], "c2_labels": [["Solo planta de beneficio", "(NO requiere contrato · 577)"], ["Extracción en terreno ajeno", "(SÍ requiere contrato · 20,186)"], ["Extracción en terreno propio", "(NO requiere contrato · 1,849)"]], "c2_pct_susp": [43.2, 22.0, 12.5], "c2_n_susp": [249, 4444, 231], "c3_labels": [["Concesión toca ANP,", "Glaciar o Río ≤100m"], ["Solo borde de ANP", "(Zona de Amortiguamiento)"], ["Selva sin cruce directo", "(97% en Madre de Dios)"], ["Otras zonas Sierra/Costa", "(sin cruce en estas 4 capas)"]], "c3_pct": [20.0, 5.9, 9.2, 65.0], "c3_n": [4398, 1295, 2028, 14320], "c4_labels": [["Concesión a ≤100m", "de un río (ANA)"], ["Concesión sobre", "glaciares / cabeceras"]], "c4_and": [2956, 672], "c4_and_pct": [16.4, 3.7], "c4_sel": [511, 0], "c4_sel_pct": [19.1, 0.0], "c5_labels": ["Arequipa · Mariano Nicolas Valcarcel", "Puno · Ananea", "Puno · Alto Inambari", "Madre De Dios · Madre De Dios", "Puno · Phara", "Arequipa · Yanaquihua", "Madre De Dios · Huepetuhe", "Madre De Dios · Inambari", "Puno · Ituata", "Arequipa · Rio Grande"], "c5_vals": [1166, 1115, 1046, 946, 939, 902, 797, 778, 756, 646], "c5_pct": [3.69, 3.53, 3.31, 2.99, 2.97, 2.85, 2.52, 2.46, 2.39, 2.04], "c6_labels": [["Persona Natural", "(RUC 10)"], ["Empresa individual", "E.I.R.L. (RUC 20)"], ["Sociedades mercantiles", "S.A.C. / S.R.L. / S.A."], ["Cooperativas y", "Asociaciones (RUC 20)"], ["Otros / sin sigla", "estándar"]], "c6_pct": [49.2, 32.2, 17.3, 0.5, 0.8], "c6_vals": [15555, 10167, 5473, 164, 245], "c7_labels": ["1 registro", "2 a 4 registros", "5 a 9 registros", "10 a 36 registros"], "c7_ruc20": [6911, 7189, 1449, 424], "c7_ruc10": [9379, 5145, 926, 181], "c7_rucs": [16290, 5271, 399, 45], "c7_pct_emp_ops": [42.4, 58.1, 61.4, 66.7], "c8_labels": ["1 REINFO", "2 a 5", "6 a 20", "21 a 100", "100+ REINFO"], "c8_pct_conc": [60.5, 29.5, 7.8, 2.0, 0.2], "c8_pct_reg": [18.1, 24.2, 23.8, 22.0, 11.9], "c8_concs": [3992, 1949, 514, 131, 13], "c8_regs": [3992, 5332, 5235, 4854, 2628], "c8_ha": [200, 201, 303, 500, 746]};
+
+    const C = {
+      navy: "#1e3a5f", steel: "#3b6e8c", pine: "#2a6f68",
+      brick: "#b44332", ochre: "#c67f28", stone: "#8c9bae",
+      mist: "#cbd5e1", grid: "#eef1f4", txt: "#374151"
+    };
+
+    Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+    Chart.defaults.font.size = 11.5;
+    Chart.defaults.color = C.txt;
+    const commonGrid = { color: C.grid, drawBorder: false };
+
+    // GRÁFICO 1A: Explotación (27,847): Total vs Vigentes
+    new Chart(document.getElementById("chart1a"), {
+      type: "bar",
+      data: {
+        labels: D.c1a_labels,
+        datasets: [
+          { label: "% Total extracción (27,847)", data: D.c1a_pct_expl, backgroundColor: C.navy, borderRadius: 3, barPercentage: 0.78 },
+          { label: "% Solo vigentes (21,446)", data: D.c1a_pct_vig, backgroundColor: C.pine, borderRadius: 3, barPercentage: 0.78 }
+        ]
+      },
+      options: {
+        indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 50 } },
+        scales: { x: { max: 90, grid: commonGrid, ticks: { callback: v => v + "%" } }, y: { grid: { display: false } } },
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 14 } },
+          tooltip: {
+            callbacks: {
+              label: ctx => ctx.datasetIndex === 0
+                ? `${ctx.raw}% (${D.c1a_tot[ctx.dataIndex].toLocaleString()} registros)`
+                : `${ctx.raw}% (${D.c1a_vig[ctx.dataIndex].toLocaleString()} vigentes)`
+            }
+          },
+          datalabels: { anchor: "end", align: "right", font: { weight: "700", size: 10.5 }, formatter: v => v.toFixed(1) + "%" }
+        }
+      }
+    });
+
+    // GRÁFICO 1B: Dueños en concesiones ajenas
+    new Chart(document.getElementById("chart1b"), {
+      type: "bar",
+      data: {
+        labels: D.c1b_labels,
+        datasets: [{
+          label: "% de extracción", data: D.c1b_pct_expl,
+          backgroundColor: [C.steel, C.stone, C.pine], borderRadius: 3, barPercentage: 0.62
+        }]
+      },
+      options: {
+        indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 80 } },
+        scales: { x: { max: 60, grid: commonGrid, ticks: { callback: v => v + "%" } }, y: { grid: { display: false } } },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => `${ctx.raw}% de extracción (${D.c1b_tot[ctx.dataIndex].toLocaleString()} reg. · ${D.c1b_pct_vig[ctx.dataIndex]}% vigentes · ${D.c1b_pct_terc[ctx.dataIndex]}% de terceros)`
+            }
+          },
+          datalabels: {
+            anchor: "end", align: "right", font: { weight: "700", size: 10.5 },
+            formatter: (v, ctx) => `${v.toFixed(1)}% (${D.c1b_tot[ctx.dataIndex].toLocaleString()})`
+          }
+        }
+      }
+    });
+
+    // GRÁFICO 2: Tasa de suspensión (3 grupos sin duplicados)
+    new Chart(document.getElementById("chart2"), {
+      type: "bar",
+      data: {
+        labels: D.c2_labels,
+        datasets: [{
+          label: "% suspendidos", data: D.c2_pct_susp,
+          backgroundColor: [C.brick, C.navy, C.pine], borderRadius: 4, barPercentage: 0.58
+        }]
+      },
+      options: {
+        indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 98 } },
+        scales: { x: { max: 54, grid: commonGrid, ticks: { callback: v => v + "%" } }, y: { grid: { display: false } } },
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            anchor: "end", align: "right", font: { weight: "700", size: 11 },
+            formatter: (v, ctx) => `${v.toFixed(1)}% (${D.c2_n_susp[ctx.dataIndex].toLocaleString()} susp.)`
+          }
+        }
+      }
+    });
+
+    // GRÁFICO 3: Territorio (ancho completo, 4 barras con etiquetas en 2 líneas)
+    new Chart(document.getElementById("chart3"), {
+      type: "bar",
+      data: {
+        labels: D.c3_labels,
+        datasets: [{
+          data: D.c3_pct,
+          backgroundColor: [C.brick, C.ochre, "#7c6a46", C.mist], borderRadius: 4, barPercentage: 0.62
+        }]
+      },
+      options: {
+        indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 98 } },
+        scales: { x: { max: 82, grid: commonGrid, ticks: { callback: v => v + "%" } }, y: { grid: { display: false } } },
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            anchor: "end", align: "right", font: { weight: "700", size: 11 },
+            formatter: (v, ctx) => `${v.toFixed(1)}% (${D.c3_n[ctx.dataIndex].toLocaleString()})`
+          }
+        }
+      }
+    });
+
+    // GRÁFICO 4: Solo fuentes de agua en minería metálica (Sierra/Costa vs Selva)
+    new Chart(document.getElementById("chart4"), {
+      type: "bar",
+      data: {
+        labels: D.c4_labels,
+        datasets: [
+          { label: "Sierra y Costa (predominio socavón/veta)", data: D.c4_and, backgroundColor: C.navy, borderRadius: 3, barPercentage: 0.72 },
+          { label: "Selva (predominio aluvial)", data: D.c4_sel, backgroundColor: C.ochre, borderRadius: 3, barPercentage: 0.72 }
+        ]
+      },
+      options: {
+        indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 95 } },
+        scales: { x: { max: 3500, grid: commonGrid }, y: { grid: { display: false } } },
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 14 } },
+          datalabels: {
+            anchor: "end", align: "right", font: { weight: "700", size: 10.5 },
+            formatter: (v, ctx) => {
+              const pct = ctx.datasetIndex === 0 ? D.c4_and_pct[ctx.dataIndex] : D.c4_sel_pct[ctx.dataIndex];
+              return `${v.toLocaleString()} (${pct}%)`;
+            }
+          }
+        }
+      }
+    });
+
+    // GRÁFICO 5: Top 10 distritos
+    new Chart(document.getElementById("chart5"), {
+      type: "bar",
+      data: {
+        labels: D.c5_labels,
+        datasets: [{ label: "Registros REINFO", data: D.c5_vals, backgroundColor: C.steel, borderRadius: 3, barPercentage: 0.72 }]
+      },
+      options: {
+        indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 86 } },
+        scales: { x: { grid: commonGrid }, y: { grid: { display: false } } },
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            anchor: "end", align: "right", font: { weight: "700", size: 10.5 },
+            formatter: (v, ctx) => `${v.toLocaleString()} (${D.c5_pct[ctx.dataIndex]}%)`
+          }
+        }
+      }
+    });
+
+    // GRÁFICO 6: Composición legal (5 categorías alineadas al texto)
+    new Chart(document.getElementById("chart6"), {
+      type: "bar",
+      data: {
+        labels: D.c6_labels,
+        datasets: [{
+          data: D.c6_pct,
+          backgroundColor: [C.stone, C.steel, C.navy, C.pine, C.mist], borderRadius: 4, barPercentage: 0.65
+        }]
+      },
+      options: {
+        indexAxis: "y", responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 98 } },
+        scales: { x: { max: 62, grid: commonGrid, ticks: { callback: v => v + "%" } }, y: { grid: { display: false } } },
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            anchor: "end", align: "right", font: { weight: "700", size: 11 },
+            formatter: (v, ctx) => `${v.toFixed(1)}% (${D.c6_vals[ctx.dataIndex].toLocaleString()})`
+          }
+        }
+      }
+    });
+
+    // GRÁFICO 7: Acumulación por RUC (barras apiladas de registros: RUC 20 vs RUC 10)
+    new Chart(document.getElementById("chart7"), {
+      type: "bar",
+      data: {
+        labels: D.c7_labels,
+        datasets: [
+          { label: "Registros de Empresas (RUC 20)", data: D.c7_ruc20, backgroundColor: C.navy, borderRadius: 2, barPercentage: 0.58 },
+          { label: "Registros de Personas Naturales (RUC 10 / otros)", data: D.c7_ruc10, backgroundColor: C.mist, borderRadius: 2, barPercentage: 0.58 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        layout: { padding: { top: 24 } },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, max: 19000, grid: commonGrid, ticks: { callback: v => v.toLocaleString() } }
+        },
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 14 } },
+          tooltip: {
+            callbacks: {
+              afterBody: items => {
+                const i = items[0].dataIndex;
+                return `Operadores (RUC únicos): ${D.c7_rucs[i].toLocaleString()} · % que son RUC 20: ${D.c7_pct_emp_ops[i]}%`;
+              }
+            }
+          },
+          datalabels: {
+            display: ctx => ctx.datasetIndex === 1,
+            anchor: "end", align: "top", color: C.navy, font: { weight: "700", size: 10.5 },
+            formatter: (v, ctx) => {
+              const i = ctx.dataIndex;
+              const tot = D.c7_ruc20[i] + D.c7_ruc10[i];
+              return `${tot.toLocaleString()} reg. (${D.c7_pct_emp_ops[i]}% RUC 20)`;
+            }
+          }
+        }
+      }
+    });
+
+    // GRÁFICO 8: Hacinamiento (% concesiones vs % registros)
+    new Chart(document.getElementById("chart8"), {
+      type: "bar",
+      data: {
+        labels: D.c8_labels,
+        datasets: [
+          { label: "% de concesiones (6,599)", data: D.c8_pct_conc, backgroundColor: C.mist, borderRadius: 3 },
+          { label: "% de registros REINFO (22,041)", data: D.c8_pct_reg, backgroundColor: C.navy, borderRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        layout: { padding: { top: 20 } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { max: 72, grid: commonGrid, ticks: { callback: v => v + "%" } }
+        },
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 14 } },
+          tooltip: {
+            callbacks: {
+              afterBody: items => {
+                const i = items[0].dataIndex;
+                return `Concesiones: ${D.c8_concs[i].toLocaleString()} · Registros: ${D.c8_regs[i].toLocaleString()} · Mediana superficie: ${D.c8_ha[i].toLocaleString()} ha`;
+              }
+            }
+          },
+          datalabels: { anchor: "end", align: "top", font: { weight: "700", size: 10 }, formatter: v => v.toFixed(1) + "%" }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
