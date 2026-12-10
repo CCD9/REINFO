@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auditoría Satelital REINFO · Perú (2017 vs. Actual)</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #facc15;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #sidebar {
+      width: 390px;
+      min-width: 330px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+    }
+    .header {
+      padding: 15px 18px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .header h1 { font-size: 1.02rem; font-weight: 700; letter-spacing: -0.01em; }
+    .info-btn {
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .info-btn:hover { background: rgba(56, 189, 248, 0.25); }
+    .header p { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 7px;
+      text-align: center;
+    }
+    .kpi strong { display: block; font-size: 0.92rem; color: var(--accent); }
+    .kpi span { font-size: 0.66rem; color: var(--muted); }
+
+    .filters {
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.71rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { color: var(--text); border-color: #64748b; }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    #hotspot-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .item:hover { border-color: #64748b; }
+    .item.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .item-title { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+    .badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: rgba(250, 204, 21, 0.15);
+      color: var(--accent);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .item-meta {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .item-stat {
+      margin-top: 5px;
+      font-size: 0.71rem;
+      color: #cbd5e1;
+    }
+    .item-stat strong { color: #fb7185; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    #map-wrapper { position: relative; flex: 1; height: 100%; }
+    #map { width: 100%; height: 100%; background: #0b1120; }
+
+    #swipe-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.7);
+      z-index: 600;
+      pointer-events: none;
+    }
+    #swipe-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: ew-resize;
+      pointer-events: auto;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+      user-select: none;
+      touch-action: none;
+    }
+
+    .year-tag {
+      position: absolute;
+      top: 14px;
+      z-index: 650;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #tag-left { left: 56px; }
+    #tag-right { right: 14px; }
+    .year-tag select {
+      background: #1e293b;
+      color: var(--accent);
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .map-tools {
+      position: absolute;
+      bottom: 28px;
+      right: 14px;
+      z-index: 650;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tool-btn {
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+    }
+    .tool-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    #detail-card {
+      position: absolute;
+      bottom: 20px;
+      left: 16px;
+      width: 360px;
+      max-width: calc(100% - 32px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      z-index: 650;
+      backdrop-filter: blur(8px);
+      display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+    #detail-card h2 { font-size: 0.94rem; color: var(--accent); margin-bottom: 6px; padding-right: 22px; }
+    .detail-close {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 0.75rem;
+      margin-top: 8px;
+    }
+    .detail-grid div span { display: block; color: var(--muted); font-size: 0.67rem; }
+    .detail-grid div strong { color: var(--text); }
+    .detail-full { grid-column: 1 / -1; }
+    .impact-box {
+      margin-top: 10px;
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+    }
+    .impact-box .imp-row { display: flex; justify-content: space-between; gap: 8px; }
+    .impact-box strong { color: #fda4af; }
+    .guide-box {
+      margin-top: 8px;
+      background: rgba(250, 204, 21, 0.08);
+      border-left: 3px solid var(--accent);
+      padding: 7px 9px;
+      font-size: 0.73rem;
+      color: #e2e8f0;
+      line-height: 1.38;
+    }
+    .guide-box b { color: var(--accent); display: block; margin-bottom: 2px; font-size: 0.7rem; text-transform: uppercase; }
+    .gmaps-link {
+      display: inline-block;
+      margin-top: 9px;
+      font-size: 0.74rem;
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .gmaps-link:hover { text-decoration: underline; }
+
+    /* Modal de metodología */
+    #modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    #modal-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+    #modal-box h2 { font-size: 1.05rem; color: var(--accent); margin-bottom: 10px; }
+    #modal-box h3 { font-size: 0.86rem; color: #38bdf8; margin: 14px 0 6px; }
+    #modal-box p, #modal-box li { font-size: 0.79rem; color: #cbd5e1; line-height: 1.48; }
+    #modal-box ul { padding-left: 18px; margin-top: 4px; }
+    #modal-box table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.76rem;
+    }
+    #modal-box th, #modal-box td {
+      border-bottom: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    #modal-box th { color: var(--muted); font-weight: 600; }
+    .modal-close-btn {
+      float: right;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 0.76rem;
+    }
+
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: 40vh; border-right: none; border-bottom: 1px solid var(--border); }
+      #map-wrapper { height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+  <aside id="sidebar">
+    <div class="header">
+      <div class="header-top">
+        <h1>Auditoría Satelital REINFO · Perú</h1>
+        <button class="info-btn" id="btn-open-modal">Metodología</button>
+      </div>
+      <p>Top 25 casos críticos validados por satélite (Sentinel-2 + Esri Wayback). Arrastra la cortina para comparar 2017 vs. hoy.</p>
+      <div class="kpis">
+        <div class="kpi"><strong>31,604</strong><span>Total REINFO</span></div>
+        <div class="kpi"><strong>68.0%</strong><span>En terceros</span></div>
+        <div class="kpi"><strong>3,757</strong><span>Pl. Beneficio</span></div>
+      </div>
+    </div>
+
+    <div class="filters" id="filter-bar"></div>
+    <div id="hotspot-list"></div>
+  </aside>
+
+  <main id="map-wrapper">
+    <div id="map"></div>
+
+    <div class="year-tag" id="tag-left">
+      <span>ANTES:</span>
+      <select id="select-before"></select>
+    </div>
+    <div class="year-tag" id="tag-right">
+      <span>ACTUAL · Esri World Imagery</span>
+    </div>
+
+    <div id="swipe-divider">
+      <div id="swipe-handle" title="Arrastra para comparar">◀ ▶</div>
+    </div>
+
+    <div id="detail-card">
+      <button class="detail-close" id="close-detail">✕</button>
+      <h2 id="d-nombre">-</h2>
+      <div class="detail-grid">
+        <div><span>Código Único</span><strong id="d-codigo">-</strong></div>
+        <div><span>Departamento</span><strong id="d-depa">-</strong></div>
+        <div><span>Registros REINFO</span><strong id="d-reinfo">-</strong></div>
+        <div><span>Tipo de Alerta</span><strong id="d-cat">-</strong></div>
+        <div class="detail-full"><span>Titular Catastral</span><strong id="d-titular">-</strong></div>
+        <div class="detail-full"><span>Cuenca Hidrográfica (ANA)</span><strong id="d-cuenca">-</strong></div>
+        <div class="detail-full" id="d-anp-wrap"><span>ANP / Zona de Amortiguamiento</span><strong id="d-anp">-</strong></div>
+      </div>
+
+      <div class="impact-box" id="d-impact-box">
+        <div class="imp-row">
+          <span>Pérdida vegetación (2017–2026):</span>
+          <strong id="d-veg">-</strong>
+        </div>
+        <div class="imp-row" style="margin-top:3px;">
+          <span>Suelo/infraestructura alterada:</span>
+          <strong id="d-suelo">-</strong>
+        </div>
+      </div>
+
+      <div class="guide-box" id="d-guide-box">
+        <b>Qué observar en esta foto</b>
+        <span id="d-guide">-</span>
+      </div>
+
+      <a id="d-gmaps" class="gmaps-link" href="#" target="_blank" rel="noopener">Abrir coordenadas en Google Maps ↗</a>
+    </div>
+
+    <div class="map-tools">
+      <button class="tool-btn" id="btn-toggle-poly">Ocultar contorno amarillo</button>
+      <button class="tool-btn" id="btn-reset-view">Vista general Perú</button>
+    </div>
+  </main>
+
+  <!-- Modal de Metodología y Cifras Nacionales -->
+  <div id="modal-backdrop">
+    <div id="modal-box">
+      <button class="modal-close-btn" id="btn-close-modal">Cerrar ✕</button>
+      <h2>Auditoría del Padrón REINFO (31,604 registros)</h2>
+      <p>Cruce espacial y administrativo del 100% del padrón REINFO (MINEM) contra el Catastro Minero Nacional (INGEMMET, 68,650 polígonos), Áreas Naturales Protegidas (SERNANP) y Glaciares/Ríos (ANA).</p>
+
+      <table>
+        <thead>
+          <tr><th>Categoría de Auditoría</th><th>Vigentes</th><th>Suspendidos</th><th>Total</th><th>%</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>En concesión de terceros</td><td>16,856</td><td>4,631</td><td><strong>21,487</strong></td><td><strong>68.0%</strong></td></tr>
+          <tr><td>Derecho no figura en catastro actual</td><td>4,000</td><td>1,664</td><td>5,664</td><td>17.9%</td></tr>
+          <tr><td>Actividad de Beneficio (procesamiento)</td><td>2,526</td><td>1,231</td><td>3,757</td><td>11.9%</td></tr>
+          <tr><td>Mismo titular (aprox.)</td><td>574</td><td>69</td><td>643</td><td>2.0%</td></tr>
+          <tr><td>Código inválido / sin titular</td><td>16</td><td>37</td><td>53</td><td>0.2%</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Cómo se seleccionó este Top 25 (sin cherry-picking)</h3>
+      <ul>
+        <li><strong>Escaneo satelital objetivo (2017 vs. 2026):</strong> Se evaluaron 169 concesiones críticas en Google Earth Engine (Sentinel-2 + Cloud Score+) midiendo hectáreas reales de pérdida de vegetación (NDVI) y alteración de suelo/infraestructura (BSI/NDBI) en un radio de 500 m.</li>
+        <li><strong>Filtros de control:</strong> Se excluyeron concesiones de gran minería formal (<em>Acumulaciones</em> y polígonos &gt; 1,500 ha) y falsos positivos climáticos de El Niño Costero 2017. Se aplicó un tope máximo por departamento/ANP para cobertura nacional.</li>
+        <li><strong>El "punto ciego" en zonas rocosas (socavón):</strong> En concesiones de veta subterránea (como <em>Posco/Secocha</em> o <em>Pataz</em>), el impacto no es deforestación, sino la explosión de campamentos, desmonte en quebradas y el traslado del mineral a <strong>3,757 plantas de beneficio</strong> concentradas en distritos como <em>Ananea (345)</em>, <em>Alto Inambari (341)</em>, <em>Huepetuhe (161)</em> y <em>Mariano Nicolás Valcárcel (127)</em>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const HOTSPOTS = {"type": "FeatureCollection", "name": "hotspots_fase2", "crs": {"type": "name", "properties": {"name": "urn:ogc:def:crs:OGC:1.3:CRS84"}}, "features": [{"type": "Feature", "properties": {"CODIGOU": "070002615", "CONCESION": "JOSE MANUEL 2005", "TIT_CONCES": "MINERA JOSE MANUEL INVERSIONES S.C.R.L.", "depa_norm": "MADRE DE DIOS", "cuenca": "Intercuenca Alto Madre de Dios", "nombre_anp": "Amarakaeri", "nombre_za": "Amarakaeri", "total_reinfo": 1, "vigentes": 1, "ha_veg_perdida": 44.29, "ha_suelo_infra": 62.42, "categoria_hotspot": "Núcleo ANP", "guia_visual": "Claros de deforestación, dragas o caminos dentro del núcleo del Área Natural Protegida.", "lat": -12.905107, "lon": -70.631615}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-70.6423159821001, -12.897507497670317], [-70.6238875313134, -12.897622456851902], [-70.6240042353765, -12.915701073289382], [-70.63321905211855, -12.915643628104872], [-70.63316043918242, -12.906604364103782], [-70.64237488103228, -12.906546726397005], [-70.6423159821001, -12.897507497670317]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "670000211", "CONCESION": "FUERZA PUKIRI 2011", "TIT_CONCES": "CESAR TOMAS CAYO HUANCA", "depa_norm": "MADRE DE DIOS", "cuenca": "Intercuenca Alto Madre de Dios", "nombre_anp": "Amarakaeri", "nombre_za": "Amarakaeri", "total_reinfo": 4, "vigentes": 2, "ha_veg_perdida": 23.41, "ha_suelo_infra": 31.19, "categoria_hotspot": "Núcleo ANP", "guia_visual": "Claros de deforestación, dragas o caminos dentro del núcleo del Área Natural Protegida.", "lat": -12.856917, "lon": -70.628232}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-70.62359673154462, -12.852425801069073], [-70.62365474755576, -12.86146514552716], [-70.63286767500385, -12.861407948991493], [-70.63280923750777, -12.852368646631346], [-70.62359673154462, -12.852425801069073]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "010022794", "CONCESION": "SABUESO 4", "TIT_CONCES": "MINERA AURIFERA RETAMAS S.A.", "depa_norm": "LA LIBERTAD", "cuenca": "Intercuenca Alto Marañón V", "nombre_anp": "del Río Abiseo", "nombre_za": "del Río Abiseo", "total_reinfo": 8, "vigentes": 7, "ha_veg_perdida": 20.97, "ha_suelo_infra": 20.24, "categoria_hotspot": "Núcleo ANP", "guia_visual": "Claros de deforestación, dragas o caminos dentro del núcleo del Área Natural Protegida.", "lat": -8.065862, "lon": -77.411927}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-77.41544708343169, -8.047765430693538], [-77.41550066321254, -8.056802963046618], [-77.37922986249048, -8.05701472697088], [-77.37928270077515, -8.066052495989817], [-77.41555430511151, -8.065840491071901], [-77.41571569480746, -8.092953138970843], [-77.42478409057506, -8.092899454142948], [-77.42462209681855, -8.065786988713311], [-77.43368973603714, -8.06573337693381], [-77.43363569183064, -8.056695880396212], [-77.42456816335621, -8.056749522041406], [-77.42451438292217, -8.047712050502186], [-77.41544708343169, -8.047765430693538]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "040002403", "CONCESION": "ADRIANA KARELIA I", "TIT_CONCES": "MARIANO GUILLEN SILVA", "depa_norm": "MADRE DE DIOS", "cuenca": "Intercuenca Alto Madre de Dios", "nombre_anp": null, "nombre_za": "Amarakaeri", "total_reinfo": 6, "vigentes": 5, "ha_veg_perdida": 337.73, "ha_suelo_infra": 397.44, "categoria_hotspot": "Zona de Amortiguamiento", "guia_visual": "Avance directo de deforestación y minería aluvial en el borde del área protegida.", "lat": -12.607033, "lon": -70.419536}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-70.40256926386255, -12.601284755796142], [-70.40262829182804, -12.612133248957894], [-70.41956516847978, -12.612043869006868], [-70.41955122387131, -12.609512525059811], [-70.44035292578657, -12.609398027090712], [-70.43972032073779, -12.60897617707208], [-70.4377366992734, -12.60678100274404], [-70.43714895044846, -12.604496763307084], [-70.4375992509903, -12.603029797512093], [-70.43751319603749, -12.60109923151564], [-70.4294202255804, -12.601142626006018], [-70.42724545154977, -12.604712559959738], [-70.42429274643136, -12.60675346095373], [-70.42223251273055, -12.607831206762233], [-70.41999694952895, -12.608114310110826], [-70.41817358653759, -12.607346514077243], [-70.41630136609096, -12.607334385052912], [-70.41197028337079, -12.607659619388398], [-70.41023063337344, -12.607316136681023], [-70.4097195917815, -12.606812565582668], [-70.40881140188678, -12.605018296149632], [-70.40882664884371, -12.604068963500652], [-70.4086130098636, -12.60356373113953], [-70.40946782651869, -12.601859521135292], [-70.41010849101261, -12.601241388800206], [-70.40256926386255, -12.601284755796142]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "670012809", "CONCESION": "ESPERANZA E", "TIT_CONCES": "MIRIAM BOLUARTE BOLUARTE", "depa_norm": "MADRE DE DIOS", "cuenca": "Cuenca Inambari", "nombre_anp": null, "nombre_za": "Tambopata", "total_reinfo": 8, "vigentes": 6, "ha_veg_perdida": 286.37, "ha_suelo_infra": 384.86, "categoria_hotspot": "Zona de Amortiguamiento", "guia_visual": "Avance directo de deforestación y minería aluvial en el borde del área protegida.", "lat": -12.8891, "lon": -70.087041}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-70.05245345913703, -12.882459767954748], [-70.05249122007316, -12.891501208980504], [-70.09857179228364, -12.891312131205312], [-70.09861123570569, -12.900353428667836], [-70.11704395451751, -12.90027545234396], [-70.11700384963818, -12.891234211415094], [-70.10778783629124, -12.891273378685733], [-70.10774809240417, -12.882232103018522], [-70.05245345913703, -12.882459767954748]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "07001247X01", "CONCESION": "EL SHIRA", "TIT_CONCES": "COMPAÑIA MINERA EL SHIRA S.A.C.", "depa_norm": "HUANUCO", "cuenca": "Cuenca Pachitea", "nombre_anp": null, "nombre_za": "El Sira", "total_reinfo": 9, "vigentes": 6, "ha_veg_perdida": 242.13, "ha_suelo_infra": 459.18, "categoria_hotspot": "Zona de Amortiguamiento", "guia_visual": "Avance directo de deforestación y minería aluvial en el borde del área protegida.", "lat": -9.584481, "lon": -74.838004}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-74.82894730678703, -9.567539285448182], [-74.82093465165434, -9.593468821242533], [-74.84706117707115, -9.601421915363135], [-74.85507214659782, -9.57549175812589], [-74.82894730678703, -9.567539285448182]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "600004211", "CONCESION": "ESTELA MADRE ILUMINADA", "TIT_CONCES": "RODOLFO JIMENEZ PALOMINO", "depa_norm": "HUANUCO", "cuenca": "Cuenca Pachitea", "nombre_anp": null, "nombre_za": "El Sira", "total_reinfo": 16, "vigentes": 11, "ha_veg_perdida": 158.24, "ha_suelo_infra": 387.91, "categoria_hotspot": "Zona de Amortiguamiento", "guia_visual": "Avance directo de deforestación y minería aluvial en el borde del área protegida.", "lat": -9.363756, "lon": -74.923706}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-74.91095965440492, -9.348377005581264], [-74.91095098685524, -9.384555958479314], [-74.92916611398559, -9.384560526175532], [-74.9291712493861, -9.3574263741708], [-74.94738496970103, -9.357429994811259], [-74.9473862377048, -9.348385265163373], [-74.91095965440492, -9.348377005581264]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "070019203", "CONCESION": "LAURA I", "TIT_CONCES": "MARIANO GUILLEN SILVA", "depa_norm": "MADRE DE DIOS", "cuenca": "Intercuenca Alto Madre de Dios", "nombre_anp": null, "nombre_za": "Amarakaeri", "total_reinfo": 4, "vigentes": 3, "ha_veg_perdida": 153.71, "ha_suelo_infra": 178.85, "categoria_hotspot": "Zona de Amortiguamiento", "guia_visual": "Avance directo de deforestación y minería aluvial en el borde del área protegida.", "lat": -12.604869, "lon": -70.442538}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-70.43791009767116, -12.600373865313617], [-70.43796051933363, -12.609414168558498], [-70.44716515479719, -12.609364559967405], [-70.4471144106502, -12.60032429348526], [-70.43791009767116, -12.600373865313617]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "710018110", "CONCESION": "TESORO INAMBARI", "TIT_CONCES": "MINERALS HUAYNA E.I.R.L.", "depa_norm": "PUNO", "cuenca": "Cuenca Inambari", "nombre_anp": null, "nombre_za": "Bahuaja-Sonene", "total_reinfo": 7, "vigentes": 5, "ha_veg_perdida": 84.56, "ha_suelo_infra": 105.24, "categoria_hotspot": "Zona de Amortiguamiento", "guia_visual": "Avance directo de deforestación y minería aluvial en el borde del área protegida.", "lat": -13.923862, "lon": -69.543258}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-69.53860895012731, -13.914830892401932], [-69.53865064635909, -13.932914377111594], [-69.54790778343802, -13.932893823245612], [-69.54786536752847, -13.914810366366508], [-69.53860895012731, -13.914830892401932]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "070007705", "CONCESION": "PLAYA CELINA", "TIT_CONCES": "SOCIEDAD MINERA TAU TONA S.R.L", "depa_norm": "MADRE DE DIOS", "cuenca": "Cuenca Inambari", "nombre_anp": null, "nombre_za": null, "total_reinfo": 20, "vigentes": 15, "ha_veg_perdida": 682.83, "ha_suelo_infra": 762.14, "categoria_hotspot": "Río / Cauce (100m)", "guia_visual": "Alteración directa del cauce, pozas aluviales y remoción de bosque ribereño.", "lat": -12.760087, "lon": -69.932599}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-69.92330469104233, -12.737514977838247], [-69.92346856353853, -12.782724475885916], [-69.94189372229701, -12.782659429339244], [-69.94172657985787, -12.73745025956399], [-69.92330469104233, -12.737514977838247]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "070000503", "CONCESION": "JANOFER II", "TIT_CONCES": "ALFONSO MIGUEL ESPINOZA CONDORI", "depa_norm": "MADRE DE DIOS", "cuenca": "Intercuenca Alto Madre de Dios", "nombre_anp": null, "nombre_za": null, "total_reinfo": 9, "vigentes": 5, "ha_veg_perdida": 571.42, "ha_suelo_infra": 685.66, "categoria_hotspot": "Río / Cauce (100m)", "guia_visual": "Alteración directa del cauce, pozas aluviales y remoción de bosque ribereño.", "lat": -12.716069, "lon": -69.800322}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-69.7754681067639, -12.720663163712755], [-69.77549556940144, -12.729705417187482], [-69.80312859986103, -12.729623338000687], [-69.80310025101049, -12.720581144636151], [-69.82152150982196, -12.72052477492395], [-69.82146339068653, -12.702440452955976], [-69.79383342370745, -12.702524358707665], [-69.79386149529216, -12.711566584590942], [-69.78465113701637, -12.711593904066083], [-69.78467881227496, -12.720636144135808], [-69.7754681067639, -12.720663163712755]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "080024616", "CONCESION": "AMANECER TUNQUINI I", "TIT_CONCES": "CORPORACION LOGISTICA DE TRANSPORTES Y SERVICIOS ANDINOS CCA", "depa_norm": "PUNO", "cuenca": "Cuenca Inambari", "nombre_anp": null, "nombre_za": "Bahuaja-Sonene", "total_reinfo": 8, "vigentes": 3, "ha_veg_perdida": 53.91, "ha_suelo_infra": 70.56, "categoria_hotspot": "Río / Cauce (100m)", "guia_visual": "Alteración directa del cauce, pozas aluviales y remoción de bosque ribereño.", "lat": -13.911474, "lon": -69.532243}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-69.51833862526537, -13.902462047073817], [-69.51835875186144, -13.911503741005854], [-69.52761488225318, -13.911483898098606], [-69.52763538285039, -13.920525571913263], [-69.5461483186418, -13.920484805133416], [-69.54612709883382, -13.911443158827808], [-69.53687099799629, -13.9114637040384], [-69.53685015269788, -13.90242203713917], [-69.51833862526537, -13.902462047073817]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "080019106", "CONCESION": "KORI CANCHA IV", "TIT_CONCES": "NELLY MARUJA PHOCCO PAREDES", "depa_norm": "PUNO", "cuenca": "Cuenca Inambari", "nombre_anp": null, "nombre_za": "Bahuaja-Sonene", "total_reinfo": 13, "vigentes": 11, "ha_veg_perdida": 32.01, "ha_suelo_infra": 49.14, "categoria_hotspot": "Río / Cauce (100m)", "guia_visual": "Alteración directa del cauce, pozas aluviales y remoción de bosque ribereño.", "lat": -13.919321, "lon": -69.552504}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-69.54786536752847, -13.914810366366508], [-69.54788656787947, -13.92385209816963], [-69.55714332978319, -13.92383120673232], [-69.55712176972457, -13.914789489081082], [-69.54786536752847, -13.914810366366508]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "13007079X01", "CONCESION": "ANA MARIA Nº 4", "TIT_CONCES": "CORPORACION MINERA ANANEA S.A.", "depa_norm": "PUNO", "cuenca": "Cuenca Inambari", "nombre_anp": null, "nombre_za": null, "total_reinfo": 243, "vigentes": 168, "ha_veg_perdida": 0.31, "ha_suelo_infra": 64.92, "categoria_hotspot": "Glaciar", "guia_visual": "Remoción de morrenas, lagunas turbias y campamentos de altura junto a glaciares.", "lat": -14.602078, "lon": -69.445028}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-69.43069235393064, -14.588493227064765], [-69.43061509007589, -14.615585672495135], [-69.45936557857287, -14.615661543654005], [-69.45943932262713, -14.588569279011013], [-69.43069235393064, -14.588493227064765]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "13006374X01", "CONCESION": "ANA MARIA Nº 1", "TIT_CONCES": "CORPORACION MINERA ANANEA S.A.", "depa_norm": "PUNO", "cuenca": "Cuenca Azángaro", "nombre_anp": null, "nombre_za": null, "total_reinfo": 227, "vigentes": 159, "ha_veg_perdida": 0.08, "ha_suelo_infra": 9.42, "categoria_hotspot": "Glaciar", "guia_visual": "Remoción de morrenas, lagunas turbias y campamentos de altura junto a glaciares.", "lat": -14.622444, "lon": -69.442645}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-69.44219861843403, -14.613145718639167], [-69.43612628638932, -14.629253280888651], [-69.44309188428842, -14.631742764241059], [-69.44916376627651, -14.615635036285141], [-69.44219861843403, -14.613145718639167]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "010313311", "CONCESION": "LUCERO DEL SUR 12", "TIT_CONCES": "MINAS LUCERO DEL SUR S.A.C", "depa_norm": "AREQUIPA", "cuenca": "Cuenca Camaná", "nombre_anp": null, "nombre_za": null, "total_reinfo": 27, "vigentes": 23, "ha_veg_perdida": 0.19, "ha_suelo_infra": 17.99, "categoria_hotspot": "Glaciar", "guia_visual": "Remoción de morrenas, lagunas turbias y campamentos de altura junto a glaciares.", "lat": -15.392827, "lon": -72.168297}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-72.17045243105319, -15.37117928764018], [-72.17033018359652, -15.380209124263619], [-72.15171687571372, -15.379971600671485], [-72.15147053734422, -15.398031047102421], [-72.16077795138031, -15.398150149357448], [-72.16065506192787, -15.407179888212415], [-72.16996295729902, -15.407298674845844], [-72.16984048106885, -15.416328479583326], [-72.17914885780868, -15.416446950104598], [-72.17975880589346, -15.371297394534755], [-72.17045243105319, -15.37117928764018]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "01000002Y01", "CONCESION": "POSCO", "TIT_CONCES": "COMPAÑIA MINERA CARAVELI S.A.C.", "depa_norm": "AREQUIPA", "cuenca": "Cuenca Ocoña", "nombre_anp": null, "nombre_za": null, "total_reinfo": 603, "vigentes": 517, "ha_veg_perdida": 0.0, "ha_suelo_infra": 0.42, "categoria_hotspot": "Socavón / Zona Rocosa", "guia_visual": "Minería subterránea: fijarse en explosión de techos de calamina, trochas en zigzag y abanicos grises de desmonte en laderas.", "lat": -15.97227, "lon": -73.187973}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-73.17673225369487, -15.96014371432793], [-73.17207787402536, -15.977644383538829], [-73.19921473620101, -15.984396543101347], [-73.20386713514239, -15.966895070136669], [-73.17673225369487, -15.96014371432793]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "01005057X01", "CONCESION": "JIMENA Nº 15", "TIT_CONCES": "PROSOL ISPACAS S.A.", "depa_norm": "AREQUIPA", "cuenca": "Cuenca Ocoña", "nombre_anp": null, "nombre_za": null, "total_reinfo": 279, "vigentes": 265, "ha_veg_perdida": 0.27, "ha_suelo_infra": 4.39, "categoria_hotspot": "Socavón / Zona Rocosa", "guia_visual": "Minería subterránea: fijarse en explosión de techos de calamina, trochas en zigzag y abanicos grises de desmonte en laderas.", "lat": -15.68758, "lon": -72.973571}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-72.98337727092812, -15.679840991970279], [-72.97375676779536, -15.677948625615928], [-72.96415181408724, -15.677859449460408], [-72.96422879628483, -15.696855609224837], [-72.98323165403838, -15.696782155122568], [-72.98337727092812, -15.679840991970279]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "15006995X01", "CONCESION": "MINERO PATAZ EPS Nº 1", "TIT_CONCES": "COMPAÑIA MINERA PODEROSA S.A.", "depa_norm": "LA LIBERTAD", "cuenca": "Intercuenca Alto Marañón V", "nombre_anp": null, "nombre_za": "del Río Abiseo", "total_reinfo": 165, "vigentes": 158, "ha_veg_perdida": 63.5, "ha_suelo_infra": 98.35, "categoria_hotspot": "Socavón / Zona Rocosa", "guia_visual": "Minería subterránea: fijarse en explosión de techos de calamina, trochas en zigzag y abanicos grises de desmonte en laderas.", "lat": -7.772666, "lon": -77.589687}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-77.57557167490877, -7.762308583908848], [-77.57610621377317, -7.773924755071845], [-77.57674424793542, -7.784691999522514], [-77.60388277257051, -7.783091943832471], [-77.60254521439106, -7.760536482599972], [-77.60129101391352, -7.760610487645004], [-77.57557167490877, -7.762308583908848]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "10010072X01", "CONCESION": "SANTIAGO 3", "TIT_CONCES": "MINERA SANTIAGO 3 S.A.C.", "depa_norm": "AYACUCHO", "cuenca": "Cuenca Ocoña", "nombre_anp": null, "nombre_za": "Subcuenca del Cotahuasi", "total_reinfo": 132, "vigentes": 117, "ha_veg_perdida": 0.04, "ha_suelo_infra": 18.31, "categoria_hotspot": "Socavón / Zona Rocosa", "guia_visual": "Minería subterránea: fijarse en explosión de techos de calamina, trochas en zigzag y abanicos grises de desmonte en laderas.", "lat": -15.258545, "lon": -73.311806}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-73.29961511145966, -15.240828628574272], [-73.30074375550383, -15.27694689295562], [-73.32399835493055, -15.27626039540287], [-73.32286561918737, -15.240141841321455], [-73.29961511145966, -15.240828628574272]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "05580414Z04", "CONCESION": "SULFOBAMBA", "TIT_CONCES": "MINERA LAS BAMBAS S.A.", "depa_norm": "APURIMAC", "cuenca": "Intercuenca Alto Apurímac", "nombre_anp": null, "nombre_za": null, "total_reinfo": 97, "vigentes": 94, "ha_veg_perdida": 4.51, "ha_suelo_infra": 7.01, "categoria_hotspot": "Socavón / Zona Rocosa", "guia_visual": "Minería subterránea: fijarse en explosión de techos de calamina, trochas en zigzag y abanicos grises de desmonte en laderas.", "lat": -14.064155, "lon": -72.400114}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-72.39096395112135, -14.055022253269359], [-72.39075883344059, -14.073087381263777], [-72.40926525727535, -14.073286761821276], [-72.40946892643791, -14.055221277253612], [-72.39096395112135, -14.055022253269359]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "010028492", "CONCESION": "SANTA FILOMENA", "TIT_CONCES": "MINERA SOTRAMI S.A.", "depa_norm": "AYACUCHO", "cuenca": "Cuenca Yauca", "nombre_anp": null, "nombre_za": null, "total_reinfo": 90, "vigentes": 72, "ha_veg_perdida": 0.0, "ha_suelo_infra": 0.58, "categoria_hotspot": "Socavón / Zona Rocosa", "guia_visual": "Minería subterránea: fijarse en explosión de techos de calamina, trochas en zigzag y abanicos grises de desmonte en laderas.", "lat": -15.357218, "lon": -74.265092}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-74.24734481143912, -15.369815446396636], [-74.27529567515609, -15.369908124060466], [-74.27532718152902, -15.360867916518332], [-74.29396042222058, -15.360927807378971], [-74.2939910128626, -15.351887464859807], [-74.26604243239831, -15.35179714561523], [-74.26607429833491, -15.342756942116084], [-74.24744287888572, -15.342694882653795], [-74.24734481143912, -15.369815446396636]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "010005400", "CONCESION": "JOSNITORO 3", "TIT_CONCES": "CUSPIDE COPPER S.A.C.", "depa_norm": "APURIMAC", "cuenca": "Cuenca Pampas", "nombre_anp": null, "nombre_za": null, "total_reinfo": 86, "vigentes": 47, "ha_veg_perdida": 60.0, "ha_suelo_infra": 92.0, "categoria_hotspot": "Socavón / Zona Rocosa", "guia_visual": "Minería subterránea: fijarse en explosión de techos de calamina, trochas en zigzag y abanicos grises de desmonte en laderas.", "lat": -13.905695, "lon": -73.410199}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-73.40110151038057, -13.883037826667504], [-73.40079076181142, -13.928230810265992], [-73.41929759479463, -13.928351497159213], [-73.4196047545667, -13.883158196829356], [-73.40110151038057, -13.883037826667504]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "010110501", "CONCESION": "LA MINA AS DE ORO", "TIT_CONCES": "DEOCHRYSO S.A.C.", "depa_norm": "ICA", "cuenca": "Cuenca Grande", "nombre_anp": null, "nombre_za": null, "total_reinfo": 83, "vigentes": 33, "ha_veg_perdida": 0.0, "ha_suelo_infra": 2.28, "categoria_hotspot": "Socavón / Zona Rocosa", "guia_visual": "Minería subterránea: fijarse en explosión de techos de calamina, trochas en zigzag y abanicos grises de desmonte en laderas.", "lat": -14.836555, "lon": -74.828705}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-74.81809857551747, -14.830498984713197], [-74.82121301322884, -14.845557661022813], [-74.83943720371711, -14.841990205743869], [-74.83656140084045, -14.828091118321618], [-74.81809857551747, -14.830498984713197]]]]}}, {"type": "Feature", "properties": {"CODIGOU": "15007008X01", "CONCESION": "MINERO PATAZ E.P.S. Nº 3", "TIT_CONCES": "COMPAÑIA MINERA PODEROSA S.A.", "depa_norm": "LA LIBERTAD", "cuenca": "Intercuenca Alto Marañón V", "nombre_anp": null, "nombre_za": "del Río Abiseo", "total_reinfo": 60, "vigentes": 54, "ha_veg_perdida": 9.37, "ha_suelo_infra": 41.59, "categoria_hotspot": "Socavón / Zona Rocosa", "guia_visual": "Minería subterránea: fijarse en explosión de techos de calamina, trochas en zigzag y abanicos grises de desmonte en laderas.", "lat": -7.748374, "lon": -77.615157}, "geometry": {"type": "MultiPolygon", "coordinates": [[[[-77.60084872776683, -7.737998774986924], [-77.60234564481948, -7.760540776752191], [-77.62946577571218, -7.758748426103059], [-77.62796748321253, -7.736206907316454], [-77.60084872776683, -7.737998774986924]]]]}}]};
+    const WAYBACK = {"2014": {"fecha": "2014-07-30", "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/5232/{z}/{y}/{x}", "label": "2014 (2014-07-30)"}, "2017": {"fecha": "2017-05-31", "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/14342/{z}/{y}/{x}", "label": "2017 (2017-05-31)"}, "2019": {"fecha": "2019-06-26", "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/645/{z}/{y}/{x}", "label": "2019 (2019-06-26)"}, "2021": {"fecha": "2021-07-21", "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/8432/{z}/{y}/{x}", "label": "2021 (2021-07-21)"}, "2023": {"fecha": "2023-06-29", "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47963/{z}/{y}/{x}", "label": "2023 (2023-06-29)"}, "actual": {"fecha": "Actual", "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", "label": "Actual (Esri World Imagery)"}};
+
+    const CAT_COLORS = {
+      "Núcleo ANP": "#ef4444",
+      "Zona de Amortiguamiento": "#f97316",
+      "Río / Cauce (100m)": "#a855f7",
+      "Glaciar": "#38bdf8",
+      "Socavón / Zona Rocosa": "#eab308"
+    };
+
+    const CAT_LABELS = {
+      "Núcleo ANP": "Núcleo ANP",
+      "Zona de Amortiguamiento": "Zona Amort.",
+      "Río / Cauce (100m)": "Río (100m)",
+      "Glaciar": "Glaciar",
+      "Socavón / Zona Rocosa": "Socavón / Roca"
+    };
+
+    const map = L.map("map", { center: [-11.5, -74.5], zoom: 6, maxZoom: 18 });
+
+    const rightLayer = L.tileLayer(WAYBACK.actual.url, {
+      maxZoom: 18,
+      attribution: "Imágenes © Esri, Maxar, Earthstar Geographics | Datos: MINEM, INGEMMET, SERNANP, ANA, Sentinel-2"
+    }).addTo(map);
+    rightLayer.setZIndex(1);
+
+    const selectBefore = document.getElementById("select-before");
+    Object.keys(WAYBACK).filter(k => k !== "actual").sort().forEach(k => {
+      const opt = document.createElement("option");
+      opt.value = k;
+      opt.textContent = WAYBACK[k].label;
+      if (k === "2017") opt.selected = true;
+      selectBefore.appendChild(opt);
+    });
+
+    let leftLayer = null;
+    let dividerRatio = 0.5;
+
+    function loadLeftLayer(key) {
+      if (leftLayer) map.removeLayer(leftLayer);
+      leftLayer = L.tileLayer(WAYBACK[key].url, { maxZoom: 18 }).addTo(map);
+      leftLayer.setZIndex(2);
+      updateClip();
+    }
+
+    const dividerEl = document.getElementById("swipe-divider");
+    const handleEl = document.getElementById("swipe-handle");
+    const mapWrapper = document.getElementById("map-wrapper");
+
+    function updateClip() {
+      dividerEl.style.left = (dividerRatio * 100) + "%";
+      if (!leftLayer || !leftLayer.getContainer()) return;
+      const size = map.getSize();
+      const nw = map.containerPointToLayerPoint([0, 0]);
+      const se = map.containerPointToLayerPoint(size);
+      const clipX = nw.x + size.x * dividerRatio;
+      leftLayer.getContainer().style.clip = `rect(${nw.y}px, ${clipX}px, ${se.y}px, ${nw.x}px)`;
+    }
+
+    map.on("move zoom resize viewreset zoomend moveend", updateClip);
+    selectBefore.addEventListener("change", (e) => loadLeftLayer(e.target.value));
+
+    let draggingSwipe = false;
+    handleEl.addEventListener("pointerdown", (e) => {
+      draggingSwipe = true;
+      map.dragging.disable();
+      handleEl.setPointerCapture(e.pointerId);
+      e.stopPropagation();
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!draggingSwipe) return;
+      const rect = mapWrapper.getBoundingClientRect();
+      dividerRatio = Math.max(0, Math.min(rect.width, e.clientX - rect.left)) / rect.width;
+      updateClip();
+    });
+    window.addEventListener("pointerup", () => {
+      if (!draggingSwipe) return;
+      draggingSwipe = false;
+      map.dragging.enable();
+    });
+
+    loadLeftLayer(selectBefore.value || "2017");
+
+    // Capas vectoriales
+    const layerByCode = {};
+    const markersGroup = L.layerGroup().addTo(map);
+    let polyVisible = true;
+
+    const geojsonLayer = L.geoJSON(HOTSPOTS, {
+      style: (feature) => ({
+        color: "#facc15",
+        weight: 2.5,
+        fillColor: CAT_COLORS[feature.properties.categoria_hotspot] || "#facc15",
+        fillOpacity: 0.12
+      }),
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties;
+        layerByCode[p.CODIGOU] = layer;
+        layer.on("click", () => seleccionarHotspot(p.CODIGOU));
+
+        const marker = L.circleMarker([p.lat, p.lon], {
+          radius: 7,
+          color: "#ffffff",
+          weight: 1.5,
+          fillColor: CAT_COLORS[p.categoria_hotspot] || "#facc15",
+          fillOpacity: 0.92
+        }).bindTooltip(`<strong>${p.CONCESION}</strong><br>${p.depa_norm} · ${p.total_reinfo} REINFO`);
+        marker.on("click", () => seleccionarHotspot(p.CODIGOU));
+        marker.addTo(markersGroup);
+      }
+    }).addTo(map);
+
+    map.on("zoomend", () => {
+      if (map.getZoom() >= 13) {
+        if (map.hasLayer(markersGroup)) map.removeLayer(markersGroup);
+      } else {
+        if (!map.hasLayer(markersGroup)) map.addLayer(markersGroup);
+      }
+    });
+
+    // Construir barra de filtros con conteo dinámico
+    const filterBar = document.getElementById("filter-bar");
+    const counts = { ALL: HOTSPOTS.features.length };
+    HOTSPOTS.features.forEach(f => {
+      const c = f.properties.categoria_hotspot;
+      counts[c] = (counts[c] || 0) + 1;
+    });
+
+    let currentFilter = "ALL";
+    let selectedCode = null;
+
+    const filterOrder = ["ALL", "Núcleo ANP", "Zona de Amortiguamiento", "Río / Cauce (100m)", "Glaciar", "Socavón / Zona Rocosa"];
+    filterOrder.forEach(cat => {
+      if (cat !== "ALL" && !counts[cat]) return;
+      const btn = document.createElement("button");
+      btn.className = "filter-btn" + (cat === "ALL" ? " active" : "");
+      btn.dataset.cat = cat;
+      const label = cat === "ALL" ? "Todos" : (CAT_LABELS[cat] || cat);
+      btn.textContent = `${label} (${counts[cat]})`;
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = cat;
+        renderList();
+      });
+      filterBar.appendChild(btn);
+    });
+
+    const listEl = document.getElementById("hotspot-list");
+
+    function renderList() {
+      listEl.innerHTML = "";
+      HOTSPOTS.features.forEach((f) => {
+        const p = f.properties;
+        if (currentFilter !== "ALL" && p.categoria_hotspot !== currentFilter) return;
+
+        const color = CAT_COLORS[p.categoria_hotspot] || "#facc15";
+        const veg = Number(p.ha_veg_perdida || 0);
+        const suelo = Number(p.ha_suelo_infra || 0);
+
+        let statLine = "";
+        if (veg >= 10) {
+          statLine = `<div class="item-stat">Deforestación medida: <strong>${veg.toFixed(1)} ha</strong></div>`;
+        } else if (suelo >= 10) {
+          statLine = `<div class="item-stat">Suelo / infraestructura alterada: <strong>${suelo.toFixed(1)} ha</strong></div>`;
+        } else {
+          statLine = `<div class="item-stat">Extracción subterránea · <strong>${p.vigentes} vigentes</strong></div>`;
+        }
+
+        const div = document.createElement("div");
+        div.className = "item" + (selectedCode === p.CODIGOU ? " selected" : "");
+        div.innerHTML = `
+          <div class="item-top">
+            <div class="item-title">${p.CONCESION || p.CODIGOU}</div>
+            <span class="badge">${p.total_reinfo} REINFO</span>
+          </div>
+          <div class="item-meta">
+            <span class="dot" style="background:${color}"></span>
+            <span>${CAT_LABELS[p.categoria_hotspot] || p.categoria_hotspot}</span> ·
+            <span>${p.depa_norm}</span>
+          </div>
+          ${statLine}
+        `;
+        div.addEventListener("click", () => seleccionarHotspot(p.CODIGOU));
+        listEl.appendChild(div);
+      });
+    }
+
+    function seleccionarHotspot(cod) {
+      selectedCode = cod;
+      renderList();
+      const layer = layerByCode[cod];
+      if (!layer) return;
+
+      const p = layer.feature.properties;
+      map.fitBounds(layer.getBounds(), { maxZoom: 16, padding: [50, 50] });
+
+      document.getElementById("d-nombre").textContent = p.CONCESION || cod;
+      document.getElementById("d-codigo").textContent = p.CODIGOU;
+      document.getElementById("d-depa").textContent = p.depa_norm;
+      document.getElementById("d-reinfo").textContent = `${p.total_reinfo} (${p.vigentes} vigentes)`;
+      document.getElementById("d-cat").textContent = p.categoria_hotspot;
+      document.getElementById("d-titular").textContent = p.TIT_CONCES || "No registrado";
+      document.getElementById("d-cuenca").textContent = p.cuenca || "-";
+
+      const anpTexto = [p.nombre_anp, p.nombre_za].filter(Boolean).join(" / ");
+      const anpWrap = document.getElementById("d-anp-wrap");
+      if (anpTexto) {
+        anpWrap.style.display = "block";
+        document.getElementById("d-anp").textContent = anpTexto;
+      } else {
+        anpWrap.style.display = "none";
+      }
+
+      const veg = Number(p.ha_veg_perdida || 0);
+      const suelo = Number(p.ha_suelo_infra || 0);
+      document.getElementById("d-veg").textContent = veg >= 1 ? `${veg.toFixed(1)} ha` : "Zona árida / subterránea";
+      document.getElementById("d-suelo").textContent = suelo >= 1 ? `${suelo.toFixed(1)} ha` : "Impacto en bocaminas / valle";
+      document.getElementById("d-guide").textContent = p.guia_visual || "Arrastra la cortina central para comparar 2017 contra la imagen actual.";
+
+      document.getElementById("d-gmaps").href = `https://www.google.com/maps/@${p.lat},${p.lon},15z/data=!3m1!1e3`;
+      document.getElementById("detail-card").style.display = "block";
+    }
+
+    document.getElementById("close-detail").addEventListener("click", () => {
+      document.getElementById("detail-card").style.display = "none";
+    });
+    document.getElementById("btn-toggle-poly").addEventListener("click", (e) => {
+      polyVisible = !polyVisible;
+      if (polyVisible) {
+        geojsonLayer.addTo(map);
+        e.target.textContent = "Ocultar contorno amarillo";
+      } else {
+        map.removeLayer(geojsonLayer);
+        e.target.textContent = "Mostrar contorno amarillo";
+      }
+    });
+    document.getElementById("btn-reset-view").addEventListener("click", () => {
+      map.setView([-11.5, -74.5], 6);
+    });
+
+    // Modal de metodología
+    const modalBackdrop = document.getElementById("modal-backdrop");
+    document.getElementById("btn-open-modal").addEventListener("click", () => {
+      modalBackdrop.style.display = "flex";
+    });
+    document.getElementById("btn-close-modal").addEventListener("click", () => {
+      modalBackdrop.style.display = "none";
+    });
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) modalBackdrop.style.display = "none";
+    });
+
+    renderList();
+    setTimeout(updateClip, 300);
+  </script>
+</body>
+</html>
