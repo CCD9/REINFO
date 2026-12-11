@@ -107,7 +107,6 @@
     .bullet-list li { margin-bottom: 6px; line-height: 1.5; }
     .bullet-list strong { color: var(--text); }
 
-    /* Títulos y subtítulos obligatorios de cada gráfico */
     .chart-block {
       margin-top: 14px; padding-top: 14px; border-top: 1px solid #eef1f4;
     }
@@ -120,7 +119,6 @@
     .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: 12px; }
     .sub-grid .chart-block { margin-top: 0; }
 
-    /* Tarjetas de operadores que no dependen de terceros */
     .indep-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 16px; }
     .indep-card {
       background: var(--soft); border: 1px solid var(--border); border-left: 3.5px solid var(--navy);
@@ -186,15 +184,15 @@
 <body>
   <header class="top-nav">
     <nav class="nav-inner">
-      <a class="nav-link active" href="datos.html">📊 Cifras y Verificación</a>
+      <a class="nav-link active" href="index.html">📊 Cifras y Verificación</a>
       <a class="nav-link" href="nacional.html">🌎 Radiografía Nacional</a>
-      <a class="nav-link" href="index.html">🛰️ Comparador 25 vs. 25</a>
+      <a class="nav-link" href="mapa.html">🛰️ Comparador 25 vs. 25</a>
     </nav>
   </header>
 
   <main class="container">
     <section class="hero">
-      <div class="eyebrow">Auditoría ciudadana de datos abiertos · Corte 2026-12-10</div>
+      <div class="eyebrow">Auditoría ciudadana de datos abiertos · Corte 2026-12-11</div>
       <h1>Lo que se dice sobre el REINFO vs. lo que muestran los datos oficiales</h1>
       <p>Verificación del 100% del padrón público del MINEM (<strong>31,604 registros</strong>) cruzado con el Catastro Minero de INGEMMET, Áreas Naturales Protegidas (SERNANP), Ríos y Glaciares (ANA) y Unidades Formales en Producción (OSINERGMIN).</p>
     </section>
@@ -203,7 +201,7 @@
       <div class="kpi">
         <div class="k-label">Total del padrón REINFO</div>
         <div class="k-val">31,604</div>
-        <div class="k-sub">En 22,005 RUC únicos (50.5% RUC 20 · 49.2% RUC 10)</div>
+        <div class="k-sub">En 22,005 RUC únicos (50.6% RUC 20 · 49.2% RUC 10 · 0.2% otros)</div>
       </div>
       <div class="kpi kpi-pine">
         <div class="k-label">Estado administrativo</div>
@@ -257,7 +255,7 @@
 
       <div class="reader-summary">
         <div class="rs-title">Resumen para el lector</div>
-        <p>Suele repetirse que casi todo el REINFO solo espera que una gran minera le firme un contrato de concesión. Al separar las plantas de procesamiento y mirar únicamente los <strong>27,847 registros de extracción</strong>, los datos matizan ese relato: <strong>72.5%</strong> está en concesión de un tercero (91.6% si se miran solo los 22,041 con concesión activa en el mapa), pero apenas <strong>9.3%</strong> coincide con grandes o medianas minas en producción. Además, existen <strong>1,459 operadores dueños de su propia concesión</strong> (incluyendo <strong>280 que tienen concesión propia y planta a la vez</strong>) y <strong>548 dueños de plantas puras</strong> que no dependen de ningún tercero y siguen sin culminar su formalización.</p>
+        <p>Suele repetirse que casi todo el REINFO solo espera que una gran minera le firme un contrato de concesión. Al separar las plantas de procesamiento y mirar únicamente los <strong>27,847 registros de extracción</strong>, los datos matizan ese relato: <strong>72.5%</strong> está en concesión de un tercero. Sin embargo, dentro de esas 20,186 concesiones ajenas, apenas el <strong>12.8%</strong> (9.3% de toda la extracción) corresponde a grandes o medianas minas en producción. Además, existen <strong>1,459 operadores dueños de su propia concesión</strong> (incluyendo <strong>280 que tienen concesión propia y planta a la vez</strong>) y <strong>548 dueños de plantas puras</strong> que no dependen de ningún tercero y siguen sin culminar su formalización.</p>
       </div>
 
       <!-- TARJETA 1 -->
@@ -265,20 +263,20 @@
         <span class="claim-pill">Lo que se afirma</span>
         <div class="claim-quote">«Al 96% solo le falta que el gran concesionario le firme el contrato de concesión»</div>
         <ul class="bullet-list">
-          <li><strong>Qué muestra el Gráfico 1A:</strong> De los <strong>27,847 registros para extraer mineral</strong>, el <strong>72.5%</strong> (20,186) está en concesión de un tercero (73.4% entre los vigentes), el <strong>20.8%</strong> (5,806) declara concesiones que ya no existen en el mapa vigente de INGEMMET y el <strong>6.6%</strong> (1,849) tiene concesión propia. Si descartamos esos 5,806 sin mapa activo y miramos solo los <strong>22,041 con concesión vigente</strong>, el <strong>91.6%</strong> sí está en terreno ajeno.</li>
-          <li><strong>Qué muestra el Gráfico 1B:</strong> Dentro de ese 72.5% en terreno de terceros, apenas el <strong>9.3%</strong> (2,590 registros) coincide con grandes o medianas minas formales en producción (OSINERGMIN). La mayoría corresponde a otras empresas jurídicas (44.5%) o a personas naturales (18.7%).</li>
+          <li><strong>Qué muestra el Gráfico 1A :</strong> De los <strong>27,847 registros para extraer mineral</strong>, el <strong>72.5%</strong> (20,186) está en concesión de un tercero (73.4% entre los vigentes), el <strong>20.9%</strong> (5,812) no tiene concesión vigente o figura sin titular en INGEMMET y el <strong>6.6%</strong> (1,849) tiene concesión propia.
+          <li><strong>Qué muestra el Gráfico 1B (base: 20,186 en concesiones ajenas ·):</strong> Dentro de los 20,186 registros ubicados en concesiones de terceros, el <strong>61.4%</strong> corresponde a otras empresas mineras o jurídicas, el <strong>25.8%</strong> a personas naturales y solo el <strong>12.8%</strong> (2,590 registros, equivalentes al 9.3% de toda la extracción) coincide con minas formales en producción (OSINERGMIN).</li>
         </ul>
 
         <div class="sub-grid">
           <div class="chart-block">
             <div class="chart-title">Gráfico 1A · ¿Dónde están inscritos los 27,847 registros de extracción minera?</div>
-            <div class="chart-subtitle">Porcentaje según situación del terreno: total de extracción (27,847) vs. solo vigentes (21,446)</div>
+            <div class="chart-subtitle">Composición según situación del terreno: total extracción (27,847) vs. vigentes (21,446) · cada serie suma 100.0%</div>
             <div class="chart-box"><canvas id="chart1a"></canvas></div>
           </div>
 
           <div class="chart-block">
-            <div class="chart-title">Gráfico 1B · ¿Quién es el dueño del terreno en las 20,186 concesiones ajenas?</div>
-            <div class="chart-subtitle">Porcentaje calculado sobre los 27,847 registros de extracción (las tres barras suman 72.5%)</div>
+            <div class="chart-title">Gráfico 1B · ¿Quién es el dueño del terreno en los 20,186 registros en concesiones ajenas?</div>
+            <div class="chart-subtitle">Distribución sobre los 20,186 registros ubicados en concesiones de terceros</div>
             <div class="chart-box"><canvas id="chart1b"></canvas></div>
             <div class="chart-footnote">
               <strong>¿Qué significa «Minas formales en producción (OSINERGMIN)»?</strong> Son los titulares de las 122 unidades de gran y mediana minería en operación activa supervisadas por OSINERGMIN/MINEM (por ejemplo, <em>Compañía Minera Poderosa, Yanacocha, Cerro Verde, Antamina, Las Bambas, Southern o Buenaventura</em>). Si una gran minera posee concesiones únicamente en exploración o bajo una subsidiaria sin unidad activa en esa capa, esos casos figuran en <em>«Otras empresas mineras / jurídicas»</em>.
@@ -287,7 +285,7 @@
         </div>
       </article>
 
-      <!-- TARJETA 2: DIAGNÓSTICO (SIN FRASE FORZADA) -->
+      <!-- TARJETA 2: DIAGNÓSTICO -->
       <article class="claim-card">
         <span class="claim-pill diag">Diagnóstico de formalización</span>
         <div class="claim-quote">¿Por qué hay registros suspendidos y quiénes siguen sin formalizarse aun sin depender de un tercero?</div>
@@ -315,13 +313,13 @@
 
         <div class="chart-block">
           <div class="chart-title">Gráfico 2 · Tasa de suspensión según si el operador depende o no de un contrato con terceros</div>
-          <div class="chart-subtitle">Porcentaje de registros suspendidos dentro de cada grupo (excluye plantas duplicadas de operadores ya contados en extracción)</div>
+          <div class="chart-subtitle">Porcentaje de suspendidos dentro de cada grupo independiente (cada barra se calcula sobre su propio total; no suman 100% entre sí)</div>
           <div class="chart-box short"><canvas id="chart2"></canvas></div>
         </div>
       </article>
 
       <div class="method-box">
-        <strong>Nota metodológica y fuentes (Bloque 1):</strong> Del padrón REINFO del MINEM (31,604 registros) se separaron las 3,757 plantas de beneficio para auditar titularidad sobre los 27,847 registros de extracción, cruzados por código exacto (<code>CODIGOU</code>) contra el Catastro Minero vigente de INGEMMET en WGS84 (22,041 ubicados; 5,806 sin polígono vigente, de los cuales 99.3% tiene formato catastral real ausente en la capa activa y 0.7% códigos vacíos o inválidos). <em>Límite técnico:</em> el cruce nominal entre declarante REINFO y <code>TIT_CONCES</code> no detecta empresas vinculadas (ej. un dueño persona natural operando mediante su propia E.I.R.L.), dato que requeriría registros de beneficiario final de SUNARP/SUNAT.
+        <strong>Nota metodológica y fuentes (Bloque 1):</strong> Del padrón REINFO del MINEM (31,604 registros) se separaron las 3,757 plantas de beneficio para auditar titularidad sobre los 27,847 registros de extracción, cruzados por código exacto (<code>CODIGOU</code>) contra el Catastro Minero vigente de INGEMMET en WGS84 (22,041 ubicados y 5,806 sin polígono vigente; en el Gráfico 1A se agrupan los 6 registros con polígono pero sin titular registrado en INGEMMET para que las tres categorías sumen exactamente 100.0%). <em>Límite técnico:</em> el cruce nominal entre declarante REINFO y <code>TIT_CONCES</code> no detecta empresas vinculadas (ej. un dueño persona natural operando mediante su propia E.I.R.L.), dato que requeriría registros de beneficiario final de SUNARP/SUNAT.
       </div>
     </section>
 
@@ -339,18 +337,18 @@
         <p>Más de <strong>1 de cada 3 registros ubicados en el mapa (35.0%)</strong> está en concesiones que cruzan capas ambientales/hídricas de SERNANP y ANA (<strong>25.8%</strong>) o en bosque amazónico (<strong>9.2%</strong>, casi todo en Madre de Dios). El <strong>65.0%</strong> restante en Sierra y Costa <strong>tampoco equivale a «minería viable ni libre de daño»</strong>: solo indica que no toca esas 4 capas específicas, pero formalizarse exige asumir altos costos ambientales (relaves, agua y cierre) que no se resuelven ampliando plazos. Por último, la mitad del REINFO nacional se concentra en apenas <strong>31 distritos</strong>.</p>
       </div>
 
-      <!-- TARJETA 3 (ANCHO COMPLETO, SIN CORTES, SIN "ILEGAL") -->
+      <!-- TARJETA 3 -->
       <article class="claim-card">
         <span class="claim-pill diag">Ubicación territorial</span>
         <div class="claim-quote">¿En qué tipo de territorio se desarrolla el REINFO?</div>
         <ul class="bullet-list">
-          <li><strong>Cruce directo con SERNANP / ANA (25.8% · 5,693 registros):</strong> Incluye <strong>20.0%</strong> en concesiones que tocan núcleos ANP/ACR/ZR (0.2%), glaciares (3.1%) o franjas de ≤100 m de ríos ANA (16.9%), más <strong>5.9%</strong> solo en Zonas de Amortiguamiento (donde se exige opinión técnica favorable de SERNANP).</li>
+          <li><strong>Cruce directo con SERNANP / ANA (25.8% · 5,693 registros):</strong> Incluye <strong>19.9%</strong> en concesiones que tocan núcleos ANP/ACR/ZR (0.2%), glaciares (3.1%) o franjas de ≤100 m de ríos ANA (16.9%), más <strong>5.9%</strong> solo en Zonas de Amortiguamiento (donde se exige opinión técnica favorable de SERNANP).</li>
           <li><strong>Selva sin cruce directo (9.2% · 2,028 registros):</strong> El <strong>96.9%</strong> está en Madre de Dios (incluyendo el Corredor Minero habilitado por el D. Leg. 1100); se muestra aparte por su alta fragilidad de bosque amazónico.</li>
         </ul>
 
         <div class="chart-block">
           <div class="chart-title">Gráfico 3 · Distribución territorial de los 22,041 registros con concesión vigente</div>
-          <div class="chart-subtitle">Clasificación excluyente según superposición de la concesión con capas oficiales de SERNANP, ANA y región natural</div>
+          <div class="chart-subtitle">Clasificación excluyente según superposición con capas oficiales de SERNANP, ANA y región natural</div>
           <div class="chart-box"><canvas id="chart3"></canvas></div>
         </div>
 
@@ -359,7 +357,7 @@
         </div>
       </article>
 
-      <!-- TARJETA 4 (ZOOM EXCLUSIVO AL AGUA: SIN REPETIR ANP NI ZA) -->
+      <!-- TARJETA 4 -->
       <article class="claim-card">
         <span class="claim-pill">Lo que se afirma</span>
         <div class="claim-quote">«El trabajo en socavón no toca ríos ni cabeceras de cuenca»</div>
@@ -370,12 +368,12 @@
 
         <div class="chart-block">
           <div class="chart-title">Gráfico 4 · Contacto con fuentes de agua en minería metálica: Sierra y Costa vs. Selva</div>
-          <div class="chart-subtitle">Registros metálicos (93.9% del mapa) en concesiones que tocan ríos ≤100m o glaciares (cantidad y % de cada corredor)</div>
+          <div class="chart-subtitle">Registros metálicos (93.9% del mapa) que tocan cada capa hídrica y su tasa dentro de cada corredor (categorías no excluyentes; no suman 100%)</div>
           <div class="chart-box short"><canvas id="chart4"></canvas></div>
         </div>
       </article>
 
-      <!-- TARJETA 5 (CON TÍTULO EXPLÍCITO) -->
+      <!-- TARJETA 5 -->
       <article class="claim-card">
         <span class="claim-pill">El argumento de gestión pública</span>
         <div class="claim-quote">«No se puede fiscalizar ni formalizar el REINFO porque está regado por todo el país»</div>
@@ -385,7 +383,7 @@
 
         <div class="chart-block">
           <div class="chart-title">Gráfico 5 · Top 10 distritos con más registros REINFO en el Perú</div>
-          <div class="chart-subtitle">Cantidad de registros y participación sobre el padrón nacional (31,604) — Estos 10 distritos suman 28.8%</div>
+          <div class="chart-subtitle">Subconjunto de los 10 primeros distritos (de 1,060) sobre el padrón nacional (31,604) — Estos 10 suman 28.8%</div>
           <div class="chart-box tall"><canvas id="chart5"></canvas></div>
         </div>
       </article>
@@ -406,7 +404,7 @@
 
       <div class="reader-summary">
         <div class="rs-title">Resumen para el lector</div>
-        <p>El padrón REINFO mezcla realidades muy distintas bajo la misma etiqueta de «minería artesanal». Casi la mitad son personas naturales (<strong>49.2%</strong>), pero la otra mitad son empresas constituidas (<strong>50.5%</strong>), incluyendo <strong>5,473 registros bajo sociedades mercantiles (S.A.C., S.R.L., S.A.)</strong> frente a apenas <strong>0.5%</strong> de cooperativas. Además, el <strong>48.5%</strong> de todo el padrón pertenece a operadores que acumulan entre 2 y 36 inscripciones bajo un mismo RUC, y apenas <strong>13 concesiones</strong> concentran <strong>2,628 registros</strong>.</p>
+        <p>El padrón REINFO mezcla realidades muy distintas bajo la misma etiqueta de «minería artesanal». Casi la mitad son personas naturales (<strong>49.2%</strong>), pero la otra mitad son empresas constituidas (<strong>50.6%</strong>), incluyendo <strong>5,473 registros bajo sociedades mercantiles (S.A.C., S.R.L., S.A.)</strong> frente a apenas <strong>0.5%</strong> de cooperativas. Además, el <strong>48.5%</strong> de todo el padrón pertenece a operadores que acumulan entre 2 y 36 inscripciones bajo un mismo RUC, y apenas <strong>13 concesiones</strong> concentran <strong>2,628 registros</strong>.</p>
       </div>
 
       <!-- TARJETA 6 -->
@@ -414,7 +412,7 @@
         <span class="claim-pill">Lo que se afirma</span>
         <div class="claim-quote">«Los que tienen REINFO son familias trabajando de forma individual o en cooperativas comunitarias»</div>
         <ul class="bullet-list">
-          <li><strong>Por qué el padrón se divide casi mitad y mitad (49.2% RUC 10 vs. 50.5% RUC 20):</strong> La mitad con <strong>Persona Natural (RUC 10)</strong> responde al perfil individual tradicional. La otra mitad con <strong>Persona Jurídica (RUC 20)</strong> agrupa dos fenómenos distintos: <strong>32.2% son E.I.R.L.</strong> (empresas de un solo dueño, frecuentemente creadas para separar patrimonio personal, firmar contratos o tramitar permisos de explosivos en SUCAMEC), y <strong>17.3% (5,473 registros) son sociedades mercantiles (S.A.C., S.R.L./S.M.R.L. y S.A.)</strong> con estructura societaria formal.</li>
+          <li><strong>Por qué el padrón se divide casi mitad y mitad (49.2% RUC 10 vs. 50.6% RUC 20):</strong> La mitad con <strong>Persona Natural (RUC 10)</strong> responde al perfil individual tradicional. La otra mitad con <strong>Persona Jurídica (RUC 20)</strong> agrupa dos fenómenos distintos: <strong>32.2% son E.I.R.L.</strong> (empresas de un solo dueño, frecuentemente creadas para separar patrimonio personal, firmar contratos o tramitar permisos de explosivos en SUCAMEC), y <strong>17.3% (5,473 registros) son sociedades mercantiles (S.A.C., S.R.L./S.M.R.L. y S.A.)</strong> con estructura societaria formal.</li>
           <li><strong>El contraste con el discurso comunitario:</strong> Las <strong>cooperativas y asociaciones</strong> representan apenas el <strong>0.5% (164 registros)</strong> de todo el país.</li>
         </ul>
 
@@ -441,7 +439,7 @@
 
         <div class="chart-block">
           <div class="chart-title">Gráfico 7 · Registros REINFO según acumulación por operador (RUC), por tipo de contribuyente</div>
-          <div class="chart-subtitle">Total de registros en cada tramo (31,604 en 22,005 RUC únicos), divididos entre Empresas (RUC 20) y Personas Naturales (RUC 10)</div>
+          <div class="chart-subtitle">Conteo absoluto de registros (31,604 en 22,005 RUC); el % encima indica la proporción de empresas (RUC 20) dentro de cada tramo</div>
           <div class="chart-box"><canvas id="chart7"></canvas></div>
         </div>
       </article>
@@ -458,13 +456,13 @@
 
         <div class="chart-block">
           <div class="chart-title">Gráfico 8 · Concentración en el mapa: % de concesiones vs. % de registros REINFO</div>
-          <div class="chart-subtitle">Comparación sobre las 6,599 concesiones vigentes y los 22,041 registros ubicados, según saturación por terreno</div>
+          <div class="chart-subtitle">Comparación sobre las 6,599 concesiones vigentes y los 22,041 registros ubicados (cada serie suma exactamente 100.0%)</div>
           <div class="chart-box"><canvas id="chart8"></canvas></div>
         </div>
       </article>
 
       <div class="method-box">
-        <strong>Nota metodológica y fuentes (Bloque 3):</strong> El tipo de contribuyente proviene del prefijo oficial del RUC en el padrón REINFO del MINEM (<code>10</code> = Persona Natural, <code>20</code> = Persona Jurídica; 76 registros con prefijos 15/17 o inválidos se agrupan en «Otros»). La clasificación societaria (E.I.R.L., S.A.C., S.R.L., Cooperativa) se extrajo de la razón social declarada. El análisis de saturación y superficie catastral (UTM 18S) corresponde a las 6,599 concesiones únicas de INGEMMET.
+        <strong>Nota metodológica y fuentes (Bloque 3):</strong> El tipo de contribuyente proviene del prefijo oficial del RUC en el padrón REINFO del MINEM (<code>10</code> = Persona Natural, <code>20</code> = Persona Jurídica; los registros con prefijos 15/17 o inválidos se agrupan en «Otros»). La clasificación societaria (E.I.R.L., S.A.C., S.R.L., Cooperativa) se extrajo de la razón social declarada. El análisis de saturación y superficie catastral (UTM 18S) corresponde a las 6,599 concesiones únicas de INGEMMET. Los porcentajes de composición se ajustaron al decimal con el método del resto mayor para cerrar exactamente en 100.0%.
       </div>
     </section>
 
@@ -485,7 +483,7 @@
 
   <script>
     Chart.register(ChartDataLabels);
-    const D = {"c1a_labels": [["En concesión", "de tercero"], ["Sin concesión", "vigente en mapa"], ["En concesión", "propia"]], "c1a_pct_expl": [72.5, 20.8, 6.6], "c1a_pct_vig": [73.4, 19.0, 7.5], "c1a_tot": [20186, 5806, 1849], "c1a_vig": [15742, 4082, 1618], "c1b_labels": [["Otras empresas", "mineras / jurídicas"], ["Personas", "naturales"], ["Minas formales en", "producción (OSINERGMIN)"]], "c1b_pct_expl": [44.5, 18.7, 9.3], "c1b_pct_vig": [44.7, 18.7, 9.9], "c1b_pct_terc": [61.4, 25.7, 12.8], "c1b_tot": [12400, 5196, 2590], "c2_labels": [["Solo planta de beneficio", "(NO requiere contrato · 577)"], ["Extracción en terreno ajeno", "(SÍ requiere contrato · 20,186)"], ["Extracción en terreno propio", "(NO requiere contrato · 1,849)"]], "c2_pct_susp": [43.2, 22.0, 12.5], "c2_n_susp": [249, 4444, 231], "c3_labels": [["Concesión toca ANP,", "Glaciar o Río ≤100m"], ["Solo borde de ANP", "(Zona de Amortiguamiento)"], ["Selva sin cruce directo", "(97% en Madre de Dios)"], ["Otras zonas Sierra/Costa", "(sin cruce en estas 4 capas)"]], "c3_pct": [20.0, 5.9, 9.2, 65.0], "c3_n": [4398, 1295, 2028, 14320], "c4_labels": [["Concesión a ≤100m", "de un río (ANA)"], ["Concesión sobre", "glaciares / cabeceras"]], "c4_and": [2956, 672], "c4_and_pct": [16.4, 3.7], "c4_sel": [511, 0], "c4_sel_pct": [19.1, 0.0], "c5_labels": ["Arequipa · Mariano Nicolas Valcarcel", "Puno · Ananea", "Puno · Alto Inambari", "Madre De Dios · Madre De Dios", "Puno · Phara", "Arequipa · Yanaquihua", "Madre De Dios · Huepetuhe", "Madre De Dios · Inambari", "Puno · Ituata", "Arequipa · Rio Grande"], "c5_vals": [1166, 1115, 1046, 946, 939, 902, 797, 778, 756, 646], "c5_pct": [3.69, 3.53, 3.31, 2.99, 2.97, 2.85, 2.52, 2.46, 2.39, 2.04], "c6_labels": [["Persona Natural", "(RUC 10)"], ["Empresa individual", "E.I.R.L. (RUC 20)"], ["Sociedades mercantiles", "S.A.C. / S.R.L. / S.A."], ["Cooperativas y", "Asociaciones (RUC 20)"], ["Otros / sin sigla", "estándar"]], "c6_pct": [49.2, 32.2, 17.3, 0.5, 0.8], "c6_vals": [15555, 10167, 5473, 164, 245], "c7_labels": ["1 registro", "2 a 4 registros", "5 a 9 registros", "10 a 36 registros"], "c7_ruc20": [6911, 7189, 1449, 424], "c7_ruc10": [9379, 5145, 926, 181], "c7_rucs": [16290, 5271, 399, 45], "c7_pct_emp_ops": [42.4, 58.1, 61.4, 66.7], "c8_labels": ["1 REINFO", "2 a 5", "6 a 20", "21 a 100", "100+ REINFO"], "c8_pct_conc": [60.5, 29.5, 7.8, 2.0, 0.2], "c8_pct_reg": [18.1, 24.2, 23.8, 22.0, 11.9], "c8_concs": [3992, 1949, 514, 131, 13], "c8_regs": [3992, 5332, 5235, 4854, 2628], "c8_ha": [200, 201, 303, 500, 746]};
+    const D = {"c1a_labels": [["En concesión", "de tercero"], ["Sin concesión vigente", "o sin titular"], ["En concesión", "propia"]], "c1a_pct_expl": [72.5, 20.9, 6.6], "c1a_pct_vig": [73.4, 19.1, 7.5], "c1a_tot": [20186, 5812, 1849], "c1a_vig": [15742, 4086, 1618], "c1b_labels": [["Otras empresas", "mineras / jurídicas"], ["Personas", "naturales"], ["Minas formales en", "producción (OSINERGMIN)"]], "c1b_pct_terc": [61.4, 25.8, 12.8], "c1b_pct_expl": [44.5, 18.7, 9.3], "c1b_pct_vig": [44.7, 18.7, 9.9], "c1b_tot": [12400, 5196, 2590], "c2_labels": [["Solo planta de beneficio", "(NO requiere contrato · 577)"], ["Extracción en terreno ajeno", "(SÍ requiere contrato · 20,186)"], ["Extracción en terreno propio", "(NO requiere contrato · 1,849)"]], "c2_pct_susp": [43.2, 22.0, 12.5], "c2_n_susp": [249, 4444, 231], "c3_labels": [["Concesión toca ANP,", "Glaciar o Río ≤100m"], ["Solo borde de ANP", "(Zona de Amortiguamiento)"], ["Selva sin cruce directo", "(97% en Madre de Dios)"], ["Otras zonas Sierra/Costa", "(sin cruce en estas 4 capas)"]], "c3_pct": [19.9, 5.9, 9.2, 65.0], "c3_n": [4398, 1295, 2028, 14320], "c4_labels": [["Concesión a ≤100m", "de un río (ANA)"], ["Concesión sobre", "glaciares / cabeceras"]], "c4_and": [2956, 672], "c4_and_pct": [16.4, 3.7], "c4_sel": [511, 0], "c4_sel_pct": [19.1, 0.0], "c5_labels": ["Arequipa · Mariano Nicolas Valcarcel", "Puno · Ananea", "Puno · Alto Inambari", "Madre De Dios · Madre De Dios", "Puno · Phara", "Arequipa · Yanaquihua", "Madre De Dios · Huepetuhe", "Madre De Dios · Inambari", "Puno · Ituata", "Arequipa · Rio Grande"], "c5_vals": [1166, 1115, 1046, 946, 939, 902, 797, 778, 756, 646], "c5_pct": [3.69, 3.53, 3.31, 2.99, 2.97, 2.85, 2.52, 2.46, 2.39, 2.04], "c6_labels": [["Persona Natural", "(RUC 10)"], ["Empresa individual", "E.I.R.L. (RUC 20)"], ["Sociedades mercantiles", "S.A.C. / S.R.L. / S.A."], ["Cooperativas y", "Asociaciones (RUC 20)"], ["Otros / sin sigla", "estándar"]], "c6_pct": [49.2, 32.2, 17.3, 0.5, 0.8], "c6_vals": [15555, 10167, 5473, 164, 245], "c7_labels": ["1 registro", "2 a 4 registros", "5 a 9 registros", "10 a 36 registros"], "c7_ruc20": [6911, 7189, 1449, 424], "c7_ruc10": [9379, 5145, 926, 181], "c7_rucs": [16290, 5271, 399, 45], "c7_pct_emp_ops": [42.4, 58.1, 61.4, 66.7], "c8_labels": ["1 REINFO", "2 a 5", "6 a 20", "21 a 100", "100+ REINFO"], "c8_pct_conc": [60.5, 29.5, 7.8, 2.0, 0.2], "c8_pct_reg": [18.1, 24.2, 23.8, 22.0, 11.9], "c8_concs": [3992, 1949, 514, 131, 13], "c8_regs": [3992, 5332, 5235, 4854, 2628], "c8_ha": [200, 201, 303, 500, 746]};
 
     const C = {
       navy: "#1e3a5f", steel: "#3b6e8c", pine: "#2a6f68",
@@ -526,25 +524,25 @@
       }
     });
 
-    // GRÁFICO 1B: Dueños en concesiones ajenas
+    // GRÁFICO 1B: Dueños en concesiones ajenas (BASE 20,186 -> SUMA EXACTA 100.0%)
     new Chart(document.getElementById("chart1b"), {
       type: "bar",
       data: {
         labels: D.c1b_labels,
         datasets: [{
-          label: "% de extracción", data: D.c1b_pct_expl,
+          label: "% de concesiones ajenas (20,186)", data: D.c1b_pct_terc,
           backgroundColor: [C.steel, C.stone, C.pine], borderRadius: 3, barPercentage: 0.62
         }]
       },
       options: {
         indexAxis: "y", responsive: true, maintainAspectRatio: false,
-        layout: { padding: { right: 80 } },
-        scales: { x: { max: 60, grid: commonGrid, ticks: { callback: v => v + "%" } }, y: { grid: { display: false } } },
+        layout: { padding: { right: 92 } },
+        scales: { x: { max: 80, grid: commonGrid, ticks: { callback: v => v + "%" } }, y: { grid: { display: false } } },
         plugins: {
           legend: { display: false },
           tooltip: {
             callbacks: {
-              label: ctx => `${ctx.raw}% de extracción (${D.c1b_tot[ctx.dataIndex].toLocaleString()} reg. · ${D.c1b_pct_vig[ctx.dataIndex]}% vigentes · ${D.c1b_pct_terc[ctx.dataIndex]}% de terceros)`
+              label: ctx => `${ctx.raw}% de concesiones ajenas (${D.c1b_tot[ctx.dataIndex].toLocaleString()} reg. · ${D.c1b_pct_expl[ctx.dataIndex]}% de toda la extracción)`
             }
           },
           datalabels: {
@@ -555,7 +553,7 @@
       }
     });
 
-    // GRÁFICO 2: Tasa de suspensión (3 grupos sin duplicados)
+    // GRÁFICO 2: Tasa de suspensión (3 grupos independientes)
     new Chart(document.getElementById("chart2"), {
       type: "bar",
       data: {
@@ -579,7 +577,7 @@
       }
     });
 
-    // GRÁFICO 3: Territorio (ancho completo, 4 barras con etiquetas en 2 líneas)
+    // GRÁFICO 3: Territorio (suma 100.0%)
     new Chart(document.getElementById("chart3"), {
       type: "bar",
       data: {
@@ -651,7 +649,7 @@
       }
     });
 
-    // GRÁFICO 6: Composición legal (5 categorías alineadas al texto)
+    // GRÁFICO 6: Composición legal (suma 100.0%)
     new Chart(document.getElementById("chart6"), {
       type: "bar",
       data: {
@@ -675,7 +673,7 @@
       }
     });
 
-    // GRÁFICO 7: Acumulación por RUC (barras apiladas de registros: RUC 20 vs RUC 10)
+    // GRÁFICO 7: Acumulación por RUC (conteo absoluto de registros)
     new Chart(document.getElementById("chart7"), {
       type: "bar",
       data: {
@@ -715,7 +713,7 @@
       }
     });
 
-    // GRÁFICO 8: Hacinamiento (% concesiones vs % registros)
+    // GRÁFICO 8: Hacinamiento (% concesiones vs % registros; ambas series suman 100.0%)
     new Chart(document.getElementById("chart8"), {
       type: "bar",
       data: {
