@@ -52,7 +52,6 @@
     .kpi.kpi-brick .k-val { color: var(--brick); }
     .kpi .k-sub { font-size: 0.74rem; color: var(--muted); line-height: 1.38; }
 
-    /* Embudo visual del padrón */
     .funnel-box {
       background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
       padding: 18px 20px; margin-bottom: 30px;
@@ -107,9 +106,7 @@
     .bullet-list li { margin-bottom: 6px; line-height: 1.5; }
     .bullet-list strong { color: var(--text); }
 
-    .chart-block {
-      margin-top: 14px; padding-top: 14px; border-top: 1px solid #eef1f4;
-    }
+    .chart-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid #eef1f4; }
     .chart-title { font-size: 0.92rem; font-weight: 800; color: var(--text); margin-bottom: 2px; }
     .chart-subtitle { font-size: 0.76rem; color: var(--muted); margin-bottom: 10px; }
     .chart-box { position: relative; width: 100%; height: 255px; }
@@ -184,15 +181,15 @@
 <body>
   <header class="top-nav">
     <nav class="nav-inner">
-      <a class="nav-link active" href="index.html">📊 Cifras y Verificación</a>
+      <a class="nav-link active" href="datos.html">📊 Cifras y Verificación</a>
       <a class="nav-link" href="nacional.html">🌎 Radiografía Nacional</a>
-      <a class="nav-link" href="mapa.html">🛰️ Comparador 25 vs. 25</a>
+      <a class="nav-link" href="index.html">🛰️ Comparador 25 vs. 25</a>
     </nav>
   </header>
 
   <main class="container">
     <section class="hero">
-      <div class="eyebrow">Auditoría ciudadana de datos abiertos · Corte 2026-12-11</div>
+      <div class="eyebrow">Auditoría ciudadana de datos abiertos · Corte 2026-12-14</div>
       <h1>Lo que se dice sobre el REINFO vs. lo que muestran los datos oficiales</h1>
       <p>Verificación del 100% del padrón público del MINEM (<strong>31,604 registros</strong>) cruzado con el Catastro Minero de INGEMMET, Áreas Naturales Protegidas (SERNANP), Ríos y Glaciares (ANA) y Unidades Formales en Producción (OSINERGMIN).</p>
     </section>
@@ -220,7 +217,6 @@
       </div>
     </section>
 
-    <!-- EMBUDO VISUAL: POR QUÉ EXISTEN 31,604 / 27,847 / 22,041 -->
     <section class="funnel-box">
       <div class="funnel-title">Cómo leer los totales de esta auditoría: de 31,604 registros al mapa vigente</div>
       <div class="funnel-steps">
@@ -244,33 +240,30 @@
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- BLOQUE 1: EL CONTRATO Y LA FORMALIZACIÓN                           -->
-    <!-- ================================================================== -->
+    <!-- BLOQUE 1 -->
     <section class="block-section">
       <div class="block-header">
         <h2>Bloque 1 · El contrato de concesión y los frenos a la formalización</h2>
-        <span class="block-tag">Gráficos 1 a 3</span>
+        <span class="block-tag">Gráficos 1A, 1B y 2</span>
       </div>
 
       <div class="reader-summary">
         <div class="rs-title">Resumen para el lector</div>
-        <p>Suele repetirse que casi todo el REINFO solo espera que una gran minera le firme un contrato de concesión. Al separar las plantas de procesamiento y mirar únicamente los <strong>27,847 registros de extracción</strong>, los datos matizan ese relato: <strong>72.5%</strong> está en concesión de un tercero. Sin embargo, dentro de esas 20,186 concesiones ajenas, apenas el <strong>12.8%</strong> (9.3% de toda la extracción) corresponde a grandes o medianas minas en producción. Además, existen <strong>1,459 operadores dueños de su propia concesión</strong> (incluyendo <strong>280 que tienen concesión propia y planta a la vez</strong>) y <strong>548 dueños de plantas puras</strong> que no dependen de ningún tercero y siguen sin culminar su formalización.</p>
+        <p>Suele repetirse que casi todo el REINFO solo espera que una gran minera le firme un contrato de concesión. Al separar las plantas de procesamiento y mirar únicamente los <strong>27,847 registros de extracción</strong>, los datos matizan ese relato: <strong>72.5%</strong> está en concesión vigente de un tercero, otro <strong>20.9%</strong> declara derechos sin polígono vigente o sin titular en el catastro de INGEMMET y <strong>6.6%</strong> ya tiene concesión propia. Además, dentro de esas 20,186 concesiones ajenas, apenas el <strong>12.8%</strong> (9.3% de toda la extracción) corresponde a grandes o medianas minas en producción, y existen <strong>1,459 operadores dueños de su propia concesión</strong> (incluyendo <strong>280 que tienen concesión propia y planta a la vez</strong>) y <strong>548 dueños de plantas puras</strong> que no dependen de ningún tercero y siguen sin culminar su formalización.</p>
       </div>
 
-      <!-- TARJETA 1 -->
       <article class="claim-card">
         <span class="claim-pill">Lo que se afirma</span>
         <div class="claim-quote">«Al 96% solo le falta que el gran concesionario le firme el contrato de concesión»</div>
         <ul class="bullet-list">
-          <li><strong>Qué muestra el Gráfico 1A :</strong> De los <strong>27,847 registros para extraer mineral</strong>, el <strong>72.5%</strong> (20,186) está en concesión de un tercero (73.4% entre los vigentes), el <strong>20.9%</strong> (5,812) no tiene concesión vigente o figura sin titular en INGEMMET y el <strong>6.6%</strong> (1,849) tiene concesión propia.
-          <li><strong>Qué muestra el Gráfico 1B (base: 20,186 en concesiones ajenas ·):</strong> Dentro de los 20,186 registros ubicados en concesiones de terceros, el <strong>61.4%</strong> corresponde a otras empresas mineras o jurídicas, el <strong>25.8%</strong> a personas naturales y solo el <strong>12.8%</strong> (2,590 registros, equivalentes al 9.3% de toda la extracción) coincide con minas formales en producción (OSINERGMIN).</li>
+          <li><strong>Qué muestra el Gráfico 1A:</strong> De los <strong>27,847 registros para extraer mineral</strong>, el <strong>72.5%</strong> (20,186) está en concesión vigente de un tercero (73.4% entre los vigentes), el <strong>20.9%</strong> (5,812) no tiene concesión vigente o figura sin titular en INGEMMET y el <strong>6.6%</strong> (1,849) tiene concesión propia.</li>
+          <li><strong>Qué muestra el Gráfico 1B (base: 20,186 en concesiones ajenas):</strong> Dentro de los 20,186 registros ubicados en concesiones de terceros, el <strong>61.4%</strong> corresponde a otras empresas mineras o jurídicas, el <strong>25.8%</strong> a personas naturales y solo el <strong>12.8%</strong> (2,590 registros, equivalentes al 9.3% de toda la extracción) coincide con minas formales en producción (OSINERGMIN).</li>
         </ul>
 
         <div class="sub-grid">
           <div class="chart-block">
             <div class="chart-title">Gráfico 1A · ¿Dónde están inscritos los 27,847 registros de extracción minera?</div>
-            <div class="chart-subtitle">Composición según situación del terreno: total extracción (27,847) vs. vigentes (21,446) · cada serie suma 100.0%</div>
+            <div class="chart-subtitle">Composición según situación del terreno: total extracción (27,847) vs. vigentes (21,446)</div>
             <div class="chart-box"><canvas id="chart1a"></canvas></div>
           </div>
 
@@ -285,7 +278,6 @@
         </div>
       </article>
 
-      <!-- TARJETA 2: DIAGNÓSTICO -->
       <article class="claim-card">
         <span class="claim-pill diag">Diagnóstico de formalización</span>
         <div class="claim-quote">¿Por qué hay registros suspendidos y quiénes siguen sin formalizarse aun sin depender de un tercero?</div>
@@ -319,13 +311,11 @@
       </article>
 
       <div class="method-box">
-        <strong>Nota metodológica y fuentes (Bloque 1):</strong> Del padrón REINFO del MINEM (31,604 registros) se separaron las 3,757 plantas de beneficio para auditar titularidad sobre los 27,847 registros de extracción, cruzados por código exacto (<code>CODIGOU</code>) contra el Catastro Minero vigente de INGEMMET en WGS84 (22,041 ubicados y 5,806 sin polígono vigente; en el Gráfico 1A se agrupan los 6 registros con polígono pero sin titular registrado en INGEMMET para que las tres categorías sumen exactamente 100.0%). <em>Límite técnico:</em> el cruce nominal entre declarante REINFO y <code>TIT_CONCES</code> no detecta empresas vinculadas (ej. un dueño persona natural operando mediante su propia E.I.R.L.), dato que requeriría registros de beneficiario final de SUNARP/SUNAT.
+        <strong>Nota metodológica y fuentes (Bloque 1):</strong> Del padrón REINFO del MINEM (31,604 registros) se separaron las 3,757 plantas de beneficio para auditar titularidad sobre los 27,847 registros de extracción, cruzados por código exacto (<code>CODIGOU</code>) contra el Catastro Minero vigente de INGEMMET en WGS84 (22,041 ubicados y 5,806 sin polígono vigente; en el Gráfico 1A se agrupan los 6 registros con polígono pero sin titular registrado en INGEMMET para que las tres categorías cubran el total). <em>Límite técnico:</em> el cruce nominal entre declarante REINFO y <code>TIT_CONCES</code> no detecta empresas vinculadas (ej. un dueño persona natural operando mediante su propia E.I.R.L.), dato que requeriría registros de beneficiario final de SUNARP/SUNAT.
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- BLOQUE 2: TERRITORIO, AGUA Y CONCENTRACIÓN DISTRITAL               -->
-    <!-- ================================================================== -->
+    <!-- BLOQUE 2 -->
     <section class="block-section">
       <div class="block-header">
         <h2>Bloque 2 · Territorio, fuentes de agua y concentración distrital</h2>
@@ -337,7 +327,6 @@
         <p>Más de <strong>1 de cada 3 registros ubicados en el mapa (35.0%)</strong> está en concesiones que cruzan capas ambientales/hídricas de SERNANP y ANA (<strong>25.8%</strong>) o en bosque amazónico (<strong>9.2%</strong>, casi todo en Madre de Dios). El <strong>65.0%</strong> restante en Sierra y Costa <strong>tampoco equivale a «minería viable ni libre de daño»</strong>: solo indica que no toca esas 4 capas específicas, pero formalizarse exige asumir altos costos ambientales (relaves, agua y cierre) que no se resuelven ampliando plazos. Por último, la mitad del REINFO nacional se concentra en apenas <strong>31 distritos</strong>.</p>
       </div>
 
-      <!-- TARJETA 3 -->
       <article class="claim-card">
         <span class="claim-pill diag">Ubicación territorial</span>
         <div class="claim-quote">¿En qué tipo de territorio se desarrolla el REINFO?</div>
@@ -357,7 +346,6 @@
         </div>
       </article>
 
-      <!-- TARJETA 4 -->
       <article class="claim-card">
         <span class="claim-pill">Lo que se afirma</span>
         <div class="claim-quote">«El trabajo en socavón no toca ríos ni cabeceras de cuenca»</div>
@@ -373,7 +361,6 @@
         </div>
       </article>
 
-      <!-- TARJETA 5 -->
       <article class="claim-card">
         <span class="claim-pill">El argumento de gestión pública</span>
         <div class="claim-quote">«No se puede fiscalizar ni formalizar el REINFO porque está regado por todo el país»</div>
@@ -393,9 +380,7 @@
       </div>
     </section>
 
-    <!-- ================================================================== -->
-    <!-- BLOQUE 3: QUIÉNES ESTÁN DETRÁS DEL PADRÓN                          -->
-    <!-- ================================================================== -->
+    <!-- BLOQUE 3 -->
     <section class="block-section">
       <div class="block-header">
         <h2>Bloque 3 · Quiénes están detrás: perfil legal, acumulación y saturación</h2>
@@ -407,7 +392,6 @@
         <p>El padrón REINFO mezcla realidades muy distintas bajo la misma etiqueta de «minería artesanal». Casi la mitad son personas naturales (<strong>49.2%</strong>), pero la otra mitad son empresas constituidas (<strong>50.6%</strong>), incluyendo <strong>5,473 registros bajo sociedades mercantiles (S.A.C., S.R.L., S.A.)</strong> frente a apenas <strong>0.5%</strong> de cooperativas. Además, el <strong>48.5%</strong> de todo el padrón pertenece a operadores que acumulan entre 2 y 36 inscripciones bajo un mismo RUC, y apenas <strong>13 concesiones</strong> concentran <strong>2,628 registros</strong>.</p>
       </div>
 
-      <!-- TARJETA 6 -->
       <article class="claim-card">
         <span class="claim-pill">Lo que se afirma</span>
         <div class="claim-quote">«Los que tienen REINFO son familias trabajando de forma individual o en cooperativas comunitarias»</div>
@@ -427,7 +411,6 @@
         </div>
       </article>
 
-      <!-- TARJETA 7 -->
       <article class="claim-card">
         <span class="claim-pill">Lo que se afirma</span>
         <div class="claim-quote">«Cada registro representa a un pequeño minero trabajando un solo punto en su zona»</div>
@@ -444,7 +427,6 @@
         </div>
       </article>
 
-      <!-- TARJETA 8 -->
       <article class="claim-card">
         <span class="claim-pill">Lo que se afirma</span>
         <div class="claim-quote">«En el mapa cada concesión equivale a un minero trabajando en su pequeña parcela»</div>
@@ -456,7 +438,7 @@
 
         <div class="chart-block">
           <div class="chart-title">Gráfico 8 · Concentración en el mapa: % de concesiones vs. % de registros REINFO</div>
-          <div class="chart-subtitle">Comparación sobre las 6,599 concesiones vigentes y los 22,041 registros ubicados (cada serie suma exactamente 100.0%)</div>
+          <div class="chart-subtitle">Comparación sobre las 6,599 concesiones vigentes y los 22,041 registros ubicados</div>
           <div class="chart-box"><canvas id="chart8"></canvas></div>
         </div>
       </article>
@@ -466,7 +448,6 @@
       </div>
     </section>
 
-    <!-- TRANSPARENCIA: QUÉ NO MIDE ESTA AUDITORÍA -->
     <section class="limits-box">
       <h3>Qué NO mide esta auditoría (límites transparentes)</h3>
       <ul>
@@ -496,7 +477,7 @@
     Chart.defaults.color = C.txt;
     const commonGrid = { color: C.grid, drawBorder: false };
 
-    // GRÁFICO 1A: Explotación (27,847): Total vs Vigentes
+    // GRÁFICO 1A: Explotación (Total vs Vigentes)
     new Chart(document.getElementById("chart1a"), {
       type: "bar",
       data: {
@@ -524,7 +505,7 @@
       }
     });
 
-    // GRÁFICO 1B: Dueños en concesiones ajenas (BASE 20,186 -> SUMA EXACTA 100.0%)
+    // GRÁFICO 1B: Dueños en concesiones ajenas (Base 20,186 -> 100.0%)
     new Chart(document.getElementById("chart1b"), {
       type: "bar",
       data: {
@@ -577,7 +558,7 @@
       }
     });
 
-    // GRÁFICO 3: Territorio (suma 100.0%)
+    // GRÁFICO 3: Territorio
     new Chart(document.getElementById("chart3"), {
       type: "bar",
       data: {
@@ -601,7 +582,7 @@
       }
     });
 
-    // GRÁFICO 4: Solo fuentes de agua en minería metálica (Sierra/Costa vs Selva)
+    // GRÁFICO 4: Fuentes de agua en minería metálica (Sierra/Costa vs Selva)
     new Chart(document.getElementById("chart4"), {
       type: "bar",
       data: {
@@ -649,7 +630,7 @@
       }
     });
 
-    // GRÁFICO 6: Composición legal (suma 100.0%)
+    // GRÁFICO 6: Composición legal
     new Chart(document.getElementById("chart6"), {
       type: "bar",
       data: {
@@ -673,7 +654,7 @@
       }
     });
 
-    // GRÁFICO 7: Acumulación por RUC (conteo absoluto de registros)
+    // GRÁFICO 7: Acumulación por RUC
     new Chart(document.getElementById("chart7"), {
       type: "bar",
       data: {
@@ -713,7 +694,7 @@
       }
     });
 
-    // GRÁFICO 8: Hacinamiento (% concesiones vs % registros; ambas series suman 100.0%)
+    // GRÁFICO 8: Hacinamiento (% concesiones vs % registros)
     new Chart(document.getElementById("chart8"), {
       type: "bar",
       data: {
